@@ -275,7 +275,7 @@ def generate_whatsapp_message(allocations, conn):
         message_block += f"    *{temple_display_name}*.\n\n"
         message_block += "Thanks for supporting Dharma.\n\n"
         message_block += "Regards,\n"
-        message_block += "NithyaDharma, Lokamotiv & TemplePages\n\n"
+        message_block += "NithyaDharma-TemplePages\n\n"
         # message_block += "--------------------------------------\n\n"
         
         final_message += message_block
