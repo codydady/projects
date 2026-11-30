@@ -4,9 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title id="pageTitle">Templepages - temples , trains , nithyadharma & sriram ! </title>
-    <!-- Bootstrap CSS and Font Awesome for icons -->
 
-    <!-- Google  analytics tag (gtag.js) -->
+    <!-- Google analytics tag (gtag.js) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-3RH9RHE93K"></script>
     <script>
           window.dataLayer = window.dataLayer || [];
@@ -59,7 +58,6 @@
         
         const logoImg = document.querySelector('.navbar-logo');
         if (logoImg) {
-            // Using base tag means we just need the relative path
             logoImg.src = 'static/logo.png'; 
         }
 
@@ -75,17 +73,11 @@
 
     // Consistent getSlugUrl for the hamburger menu inside 404
     function getSlugUrl(slug) {
-        // 1. Remove leading and trailing slashes from slug
         const cleanSlug = (slug || '').replace(/^\/+|\/+$/g, '');
-
-        // 2. Ensure SITE_ROOT has a trailing slash
         const root = CONFIG.SITE_ROOT.endsWith('/') ? CONFIG.SITE_ROOT : CONFIG.SITE_ROOT + '/';
-
-        // 3. Combine cleanly
         return cleanSlug ? `${root}${cleanSlug}/` : root;
     }
-
-</script> 
+  </script> 
   
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
@@ -93,294 +85,17 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400..700&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet">
-
-    <style>
-        * {
-            font-family: "Lora", "Palatino Linotype", "Book Antiqua", Palatino, serif;
-            font-size: 1.0rem; /* This makes the text 10% larger than the default */
-        }
-
-        /* Custom styles for the blog post page */
-       :root, [data-bs-theme="dark"] {
-            --theme-bg: #303030;
-            --theme-bg-secondary: var(--bs-dark);
-            --theme-card-bg: var(--bs-dark);
-            --theme-text: var(--bs-light);
-            --theme-text-muted: var(--bs-secondary);
-            --theme-border: rgba(255, 255, 255, 0.1);
-            --theme-overlay: rgba(0, 0, 0, 0.7);
-        }
-        [data-bs-theme="light"] {
-            --theme-bg: #f8f6f0;
-            --theme-bg-secondary: #ede8dc;
-            --theme-card-bg: #fff;
-            --theme-text: #2c3e50;
-            --theme-text-muted: #7f8c8d;
-            --theme-border: rgba(0, 0, 0, 0.1);
-        }
-
-        html, body {
-            height: 100%;
-            background-color: var(--theme-bg);
-            color: var(--theme-text);
-            transition: background-color 0.3s, color 0.3s;
-            margin: 0;
-            padding: 0;
-            line-height: 1.6;
-            padding-top: var(--header-height, 0);
-        }
-
-        .fixed-header-container {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            z-index: 1020;
-            background-color: var(--theme-bg); /* Use theme variable for a consistent background */
-            padding: 0 1rem; /* Adjust padding to match the main content container */
-        }
-        
-        .header-title {
-            font-family: 'Dancing Script', cursive;
-            font-weight: 700;
-            font-size: clamp(1.5rem, 4vw, 2.5rem);
-            color: var(--theme-text);
-            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
-            transition: color 0.3s ease;
-        }
-
-        .header-title:hover {
-            color: #ffcc00;
-        }
-
-        /* This rule ensures the navbar container has the same max-width as the post content */
-/*        .navbar .container,
-        .container {
-            max-width: none;
-        }*/
-
-        /* UPDATED: Added rounded corners, spacing, and removed the bottom border */
-        .navbar {
-            background-color: var(--theme-bg-secondary) !important;
-            border-bottom: none; /* Removed the bottom border for a cleaner look */
-            z-index: 1020;
-            border-radius: 12px; /* Adds curvy edges */
-        }
-
-        .nav-link {
-            color: var(--theme-text) !important;
-            transition: color 0.2s ease;
-        }
-        .nav-link:hover {
-            color: #ffcc00 !important;
-        }
-
-        /* New styling for the logo to create the "squircle" effect */
-        .navbar-logo {
-            width: 36px;
-            height: 36px;
-            object-fit: cover;
-            border-radius: 20%; /* Creates the "squircle" shape */
-            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
-            transition: transform 0.3s ease, box-shadow 0.3s ease;
-        }
-
-        .navbar-logo:hover {
-            transform: scale(1.05);
-            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.3);
-        }
-
-        /* Enhanced logo styling */
-        .navbar-brand {
-            font-size: 1.25rem !important;
-            font-weight: 700 !important;
-        }
-
-        .post-header {
-            margin-top: 0.1rem;
-            margin-bottom: 2rem;
-            padding-bottom: 1rem;
-            border-bottom: 1px solid var(--theme-border);
-        }
-        .post-title {
-            font-size: 1.5rem;
-            font-weight: 700;
-        }
-        .post-meta {
-            color: var(--theme-text-muted);
-            font-size: 0.9rem;
-        }
-        .tag-link {
-            display: inline-block;
-            margin-right: 8px;
-            margin-top: 8px;
-            padding: 5px 10px;
-            border-radius: 20px;
-            background-color: var(--theme-bg-secondary);
-            color: var(--theme-text);
-            text-decoration: none;
-            transition: background-color 0.2s ease;
-        }
-        .tag-link:hover {
-            background-color: #ffcc00;
-            color: #0d0c1d;
-        }
-
-        .image-gallery .row > div {
-            padding: 5px;
-        }
-        .image-gallery img {
-            width: 100%;
-            height: auto;
-            border-radius: 8px;
-            object-fit: cover;
-            transition: transform 0.2s ease-in-out;
-        }
-        .image-gallery img:hover {
-            transform: scale(1.03);
-            z-index: 10;
-        }
-        .post-content {
-            line-height: 1.8;
-            font-size: 1.1rem;
-        }
-        .loading {
-            text-align: center;
-            padding: 3rem;
-            color: var(--theme-text-muted);
-        }
-        .floating-action-buttons {
-            position: fixed;
-            bottom: 20px;
-            right: 20px;
-            z-index: 1000;
-        }
-        .floating-action-buttons .btn {
-            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
-            margin-bottom: 10px;
-            transition: all 0.2s ease;
-        }
-        .floating-action-buttons .btn:hover {
-            transform: translateY(-2px);
-        }
-
-        @media (max-width: 768px) {
-            .post-title {
-                font-size: 2rem;
-            }
-            .post-content {
-                font-size: 1rem;
-            }
-            .floating-action-buttons {
-                bottom: 10px;
-                right: 10px;
-            }
-        }
-
-.floating-nav {
-    position: fixed;
-    top: 60px; /* Adjusted position to be below the navbar */
-    right: 20px;
-    z-index: 1030;
-    background: var(--theme-card-bg);
-    border-radius: 12px;
-    padding: 15px;
-    border: 1px solid var(--theme-border);
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
-    backdrop-filter: blur(10px);
-    min-width: 200px;
-    max-height: 70vh;
-    overflow-y: auto;
-    transform: translateX(120%);
-    transition: transform 0.3s ease;
-}
-
-.floating-nav.show {
-    transform: translateX(0);
-}
-
-.floating-nav .nav-link {
-    color: var(--theme-text);
-    padding: 8px 12px;
-    border-radius: 6px;
-    margin-bottom: 4px;
-    transition: all 0.2s ease;
-    text-decoration: none;
-    display: block;
-}
-
-.floating-nav .nav-link:hover {
-    background: var(--theme-bg-secondary);
-    color: var(--bs-primary);
-}
-
-        /* Floating menu toggle button */
-        .menu-toggle {
-            position: fixed; /* Makes the button float relative to the viewport */
-            top: 1rem;
-            right: 1rem;
-            background: none;
-            border: none;
-            color: var(--theme-text);
-            font-size: 1.5rem;
-            cursor: pointer;
-        }
-
-         .menu-toggle:hover {
-            transform: scale(1.3);
-        }
-
-        .action-buttons {
-            position: fixed;
-            bottom: 20px;
-            right: 20px;
-            z-index: 1025;
-            display: flex;
-            flex-direction: column;
-            gap: 15px;
-            align-items: flex-end;
-        }
-
-        .action-btn {
-            width: 50px;
-            height: 50px;
-            border-radius: 50%;
-            border: none;
-            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
-            transition: all 0.3s ease;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.2rem;
-            cursor: pointer;
-        }
-        
-        .action-btn i {
-            color: white;
-            font-size: 1.2rem;
-        }
-
-       .burger-btn {
-            background: linear-gradient(135deg, #c28b00, #966d00);
-            color: white;
-        }
-
-        .footer-section {
-            padding-bottom: 15px; /* Or whatever value you need */
-        }
-
-</style>
+    <link href="style.css" rel="stylesheet">
 </head>
 
-<body >
+<body class="post-page">
     <!-- Navigation Bar -->
     <div class="container">
-        <div class="fixed-header-container " id="headerContainer">
+        <div class="fixed-header-container" id="headerContainer">
             <div class="container mt-2 mb-2">
-                <nav class="navbar navbar-expand-lg mt-1 mb-3 rounded-3 \">
-                    <a class="navbar-brand ps-3 d-flex align-items-center  flex-wrap" href="/">
-                        <!-- the img src is set from script uptop which looks for a img entry with navbar-logo class in it which the following is. so src is not reqd -->
-                        <img   class="navbar-logo me-2 rounded-circle" />  
+                <nav class="navbar navbar-expand-lg mt-1 mb-3 rounded-3">
+                    <a class="navbar-brand ps-3 d-flex align-items-center flex-wrap" href="/">
+                        <img class="navbar-logo me-2 rounded-circle" />  
                         <span class="header-title">Temples - The Heart of Sanathana dharma</span>
                     </a>
                 </nav>
@@ -388,37 +103,36 @@
         </div>
 
         <div class="container footer-section">
-                <!-- Post Header -->
-                <div class="post-header">
-                    <h1 class="post-title" id="postTitle">Loading...</h1>
-                    <p class="post-meta" id="postMeta">
-                        <span id="postAuthor">Loading...</span> | <span id="postDate">Loading...</span>
-                    </p>
-                    <div id="postTags" class="d-flex flex-wrap">
-                        <!-- Tags will be dynamically inserted here -->
-                    </div>
+            <!-- Post Header -->
+            <div class="post-header">
+                <h1 class="post-title" id="postTitle">Loading...</h1>
+                <p class="post-meta" id="postMeta">
+                    <span id="postAuthor">Loading...</span> | <span id="postDate">Loading...</span>
+                </p>
+                <div id="postTags" class="d-flex flex-wrap">
+                    <!-- Tags will be dynamically inserted here -->
                 </div>
+            </div>
 
-                <!-- Image Gallery -->
-                <div class="image-gallery" id="imageGallery">
-                    <div class="loading" id="loadingImages">
-                        <i class="fas fa-spinner fa-spin"></i>
-                        <p class="mt-2">Loading images...</p>
-                    </div>
-                    <!-- Images will be dynamically inserted here -->
+            <!-- Image Gallery -->
+            <div class="image-gallery" id="imageGallery">
+                <div class="loading" id="loadingImages">
+                    <i class="fas fa-spinner fa-spin"></i>
+                    <p class="mt-2">Loading images...</p>
                 </div>
+                <!-- Images will be dynamically inserted here -->
+            </div>
 
-                <!-- Post Content -->
-                <div class="post-content" id="postContent">
-                    <div class="loading" id="loadingContent">
-                        <i class="fas fa-spinner fa-spin"></i>
-                        <p class="mt-2">Loading content...</p>
-                    </div>
-                    <!-- Content from contents.md will be inserted here -->
+            <!-- Post Content -->
+            <div class="post-content" id="postContent">
+                <div class="loading" id="loadingContent">
+                    <i class="fas fa-spinner fa-spin"></i>
+                    <p class="mt-2">Loading content...</p>
                 </div>
+                <!-- Content from contents.md will be inserted here -->
+            </div>
         </div>
     </div> 
-     <!-- main title and post details part ends -->
 
     <!-- Menu Toggle Button -->
     <div class="action-buttons">
@@ -430,7 +144,6 @@
     <!-- Floating Navigation Menu -->
     <nav class="floating-nav" id="floatingNav">
         <div class="mb-3">
-            <!-- <h6 class="text-muted mb-2">Navigation</h6> -->
             <div id="dynamicNav">
                 <!-- Dynamic navigation items will be inserted here -->
             </div>
@@ -442,31 +155,16 @@
         <button class="btn btn-outline-secondary" id="themeToggle">
             <i class="fas fa-sun me-2"></i><span id="themeText">Light Theme</span>
         </button>
-        <!-- <a href="/" class="btn btn-outline-secondary d-block"><i class="fas fa-arrow-left"></i></a> -->
     </div>
 
-    
     <!-- Bootstrap JS and marked.js -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
     <script>
-        /**
-         * The main logic for the blog post page.
-         * This script fetches post metadata from posts.json, renders images,
-         * and loads the main content from contents.md based on the URL slug.
-         */
-
-        // let currentPost = null;
-        // let postSlug = '';
         let postsData = [];
         
-        // Function to display a custom alert message
-        // This version is now configurable for color and position
         function showCustomAlert(message, alertType = 'success') {
             const alertBox = document.createElement('div');
-            // Use position-fixed, top-0, end-0, and margin-top (mt-3)
-            // to position the alert in the top-right, below the title bar.
-            // 'alertType' makes the color configurable. 'success' is light green.
             alertBox.className = `alert alert-${alertType} alert-dismissible fade show position-fixed top-0 end-0 mt-5 me-3`;
             alertBox.style.maxWidth = '400px';
             alertBox.style.zIndex = '1100';
@@ -489,26 +187,6 @@
             return false;
         }
 
-                // New function to handle header padding
-        function initializeHeaderPaddingOld() {
-            const header = document.getElementById('headerContainer');
-            const body = document.body;
-            
-            function setPadding() {
-                if (header) {
-                    const headerHeight = header.offsetHeight;
-                    body.style.setProperty('--header-height', `${headerHeight}px`);
-                }
-            }
-            
-            // Set padding on load and resize
-            setPadding();
-            window.addEventListener('resize', setPadding);
-            // Also set a small delay to ensure all assets (like images) are loaded
-            // and the height is correct
-            setTimeout(setPadding, 200);
-        }
-
         function initializeHeaderPadding() {
             const header = document.getElementById('headerContainer');
             const body = document.body;
@@ -518,7 +196,6 @@
                 return;
             }
 
-            // Create a ResizeObserver to watch for header size changes
             const resizeObserver = new ResizeObserver(entries => {
                 for (let entry of entries) {
                     const headerHeight = entry.target.offsetHeight;
@@ -526,56 +203,40 @@
                 }
             });
 
-            // Start observing the header
             resizeObserver.observe(header);
 
-            // Also, set a one-time padding on DOMContentLoaded in case of no resize
             window.addEventListener('DOMContentLoaded', () => {
                 const headerHeight = header.offsetHeight;
                 body.style.setProperty('--header-height', `${headerHeight}px`);
             });
         }
 
-         // Function to handle tag clicks
         function handleTagClick(tag) {
             event.stopPropagation();
-
-            // console.log("handleTagClick called for :", tag);
-
             const postsWithTag = postsData.filter(post => post.tags.includes(tag));
             const count = postsWithTag.length;
             const message = `There are ${count} posts with the tag: #${tag}.`;
             showCustomAlert(message);
         }
 
-        // Function to toggle the floating navigation menu
         function toggleFloatingNav() {
             const nav = document.getElementById('floatingNav');
-            const isShown = nav.classList.toggle('show');
-
-            // Add or remove a class to the body to prevent scrolling when the menu is open
-           // document.body.classList.toggle('no-scroll', isShown);
+            nav.classList.toggle('show');
         }
 
-        // Generate dynamic navigation from static posts
         function generateNavigation() {
-
             const staticPosts = postsData.filter(post => post.type === 'static' && !post.hide);
             const navContainer = document.getElementById('dynamicNav');
             
             let navHTML = '';
-            
             staticPosts.forEach(post => {
                 const icon = post.slug === 'about' ? 'info-circle' : 'universal-access';
                 navHTML += `<a class="nav-link" href="${getSlugUrl(post.slug)}"><i class="fas fa-${icon} me-2"></i>${post.title}</a>`;
-                // navHTML += `<a class="nav-link" href="${CONFIG.SLUG_URL}"><i class="fas fa-${icon} me-2"></i>${post.title}</a>`;
-                // console.log('generateNavigation for '+ post.slug);
             });
             
             navContainer.innerHTML = navHTML;
         }
 
-        // Function to display post details from a post data object
         function displayPostDetails(postData) {
             if (!postData) {
                 console.error("Post data is not available.");
@@ -584,13 +245,11 @@
                 return;
             }
 
-            // Update title and meta information
             document.getElementById('pageTitle').textContent = postData.title;
             document.getElementById('postTitle').textContent = postData.title;
             document.getElementById('postAuthor').textContent = postData.author;
             document.getElementById('postDate').textContent = new Date(postData.date).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
             
-            // Render tags
             const tagsContainer = document.getElementById('postTags');
             tagsContainer.innerHTML = '';
 
@@ -599,12 +258,8 @@
                     const tagLink = document.createElement('a');
                     tagLink.textContent = tag;
                     tagLink.className = 'tag-link';
-
-                    // Add a click event listener instead of a href attribute
                     tagLink.addEventListener('click', (event) => {
-                        // Prevents the default action of the link (navigating to a new page)
                         event.preventDefault();
-                        // Call the handleTagClick function with the tag name
                         handleTagClick(tag);
                     });
                     tagsContainer.appendChild(tagLink);
@@ -612,18 +267,13 @@
             }
         }
 
-        // Function to render the image gallery
         async function findAndDisplayImages(postData) {
-            // Select the HTML elements for the gallery and loading indicator
             const gallery = document.getElementById('imageGallery');
             const loadingIndicator = document.getElementById('loadingImages');
-
-            // Array to store found image filenames
             const postImages = [];
             let foundImages = false;
-            let imgurl ;
+            let imgurl;
 
-            // Check a range of images concurrently
             const promises = [];
             for (let i = 1; i <= CONFIG.MAX_IMGS_TO_FETCH; i++) {
                 promises.push(fetch(`${CONFIG.SLUG_ROOT}/img${i}.jpg`, { method: 'HEAD', cache: 'no-store' }));
@@ -633,8 +283,7 @@
                 const responses = await Promise.all(promises);
                 responses.forEach((response, index) => {
                     if (response.ok) {
-                        imgurl = `${CONFIG.SLUG_ROOT}/img${index + 1}.jpg` ;
-                        // console.log(`valid images found out of 7 are  ${imgurl} .`);
+                        imgurl = `${CONFIG.SLUG_ROOT}/img${index + 1}.jpg`;
                         postImages.push(imgurl);
                         foundImages = true;
                     }
@@ -643,7 +292,6 @@
                 console.error('Error fetching images:', error);
             }
 
-            // Handle cases where there are no images in the post data
             if (!postData || !foundImages) {
                 if (loadingIndicator) loadingIndicator.remove();
                 gallery.innerHTML = `
@@ -652,46 +300,30 @@
                     </div>
                 `;
                 console.warn(`no img<?>.jpg files found for slug: ${CONFIG.POST_SLUG} .`);
-
                 return;
             }
 
-            // Remove the loading indicator once we have the image data
             if (loadingIndicator) loadingIndicator.remove();
 
-            // Get the total number of images to determine the best layout
             const imageCount = postImages.length;
-            let colClass = 'col-12'; // Default to a single column for safety
+            let colClass = 'col-12';
             
-            // --- Picstitch-like layout logic based on image count ---
             if (imageCount === 1) {
-                colClass = 'col-12'; // Single, full-width image
+                colClass = 'col-12';
             } else if (imageCount === 2) {
-                // Two images side-by-side on medium screens and up
                 colClass = 'col-12 col-md-6';
             } else if (imageCount === 3) {
-                // Three images in a row on medium screens and up
                 colClass = 'col-12 col-md-4';
             } else if (imageCount === 4) {
-                // A 2x2 grid on small screens and up
                 colClass = 'col-12 col-sm-6';
             } else if (imageCount === 5) {
-                // Two rows with 3 and 2 images on medium screens and up
                 colClass = 'col-12 col-md-4';
             } else if (imageCount >= 6) {
-                // A consistent grid of 3 or 4 columns on larger screens
                 colClass = 'col-12 col-sm-6 col-md-4 col-lg-3';
             }
 
-            // Start building the gallery HTML with a Bootstrap row
-            let galleryHTML = '<div class="row g-3">'; // g-3 adds a small gap between images
-
+            let galleryHTML = '<div class="row g-3">';
             postImages.forEach(imageUrl => {
-                // Correct the image path by removing the redundant 'images/' prefix if it exists
-                // const cleanedFilename = imageFilename.startsWith('images/') ? imageFilename.substring('images/'.length) : imageFilename;
-                // const imageUrl = `/posts/${postSlug}/${cleanedFilename}`;
-                
-                // Add each image to the gallery with the determined column class
                 galleryHTML += `
                     <div class="${colClass}">
                         <div class="card h-100 overflow-hidden shadow-sm">
@@ -700,33 +332,24 @@
                     </div>
                 `;
             });
-
             galleryHTML += '</div>';
-            
-            // Insert the generated HTML into the gallery container
             gallery.innerHTML = galleryHTML;
         }
 
-        // Function to load and display Markdown content
         async function displayContent() {
             const contentContainer = document.getElementById('postContent');
             const loadingIndicator = document.getElementById('loadingContent');
 
-            // Remove the loading indicator as soon as we start
             if (loadingIndicator) {
                 loadingIndicator.remove();
             }
             
             try {
-                // Construct the path to the markdown file dynamically
                 const response = await fetch(`${CONFIG.SLUG_ROOT}/contents.md`);
-                
                 if (response.ok) {
-                    // If the file is found, get the text and parse it as Markdown
                     const markdownText = await response.text();
                     contentContainer.innerHTML = marked.parse(markdownText);
                 } else {
-                    // If the file is not found, display a clear HTML alert
                     contentContainer.innerHTML = `
                         <div class="alert alert-warning text-center" role="alert">
                             No content was found for this post.
@@ -735,7 +358,6 @@
                     console.warn(`contents.md not found for slug: ${CONFIG.POST_SLUG}, using placeholder content.`);
                 }
             } catch (e) {
-                // Handle network errors or other exceptions
                 console.error(`Error fetching contents.md for slug: ${CONFIG.POST_SLUG}`, e);
                 contentContainer.innerHTML = `
                     <div class="alert alert-danger text-center" role="alert">
@@ -745,7 +367,6 @@
             }
         }
 
-        // Function to initialize the theme toggle
         function initializeThemeToggle() {
             const themeToggle = document.getElementById('themeToggle');
             const themeText = document.getElementById('themeText');
@@ -773,17 +394,10 @@
             }
         }
 
-        // Main initialization function
         async function initializePage() {
-
-            // postSlug = getPostSlugFromUrl();
-
-            if (! CONFIG.POST_SLUG) {
-                // This page is likely being accessed directly or incorrectly.
-                // We'll show a friendly error message and stop further execution.
+            if (!CONFIG.POST_SLUG) {
                 document.getElementById('postTitle').textContent = "Invalid URL";
                 document.getElementById('postContent').innerHTML = "<p>Please navigate to a valid blog post page.</p>";
-                // Remove loading indicators
                 document.getElementById('loadingImages').remove();
                 document.getElementById('loadingContent').remove();
                 initializeThemeToggle();
@@ -791,25 +405,16 @@
             }
 
             try {
-                // Fetch the central posts.json file from the root
-                // const postsResponse = await fetch(`${basePath}posts.json`);
                 const postsResponse = await fetch(CONFIG.POSTS_JSON_URL);
-
                 if (!postsResponse.ok) {
                     throw new Error('Failed to fetch central posts.json');
                 }
                 postsData = await postsResponse.json();
                 
-                // Find the post that matches the current slug
                 const currentPost = postsData.find(p => p.slug === CONFIG.POST_SLUG);
 
                 if (currentPost) {
-                    // currentPost = post;
-                    // Now that we have the data, we can render the page
                     displayPostDetails(currentPost);
-                    // displayImages(currentPost);
-                    
-                    // Call within an async IIFE
                     (async () => {
                         try {
                             await findAndDisplayImages(currentPost);
@@ -817,24 +422,15 @@
                             console.error('Error loading images:', error);
                         }
                     })();
-
-                    // this is for filling the hamburger
-                    generateNavigation() 
-
-                    // this is for the post contents
+                    generateNavigation();
                     displayContent(currentPost);
-                
-                } 
-                else {
-                    // Handle case where post is not found in the JSON data
+                } else {
                     document.getElementById('postTitle').textContent = "Post Not Found";
                     document.getElementById('postContent').innerHTML = "<p>The post you are looking for does not exist. Please check the URL and try again.</p>";
-                    // Remove loading indicators and image gallery to prevent empty placeholders
                     document.getElementById('loadingImages').remove();
                     document.getElementById('imageGallery').innerHTML = '';
                     document.getElementById('loadingContent').remove();
                 }
-
             } catch (e) {
                 console.error("Error during page initialization:", e);
                 document.getElementById('postTitle').textContent = "Error Loading Post";
@@ -842,15 +438,11 @@
                 document.getElementById('loadingImages').remove();
                 document.getElementById('loadingContent').remove();
             } finally {
-
-                // this is to prevent post detail from slding under the title
                 initializeHeaderPadding();
-
                 initializeThemeToggle();
             }
         }
 
-        // Start initialization when DOM is loaded
         document.addEventListener('DOMContentLoaded', initializePage);
     </script>
 </body>
