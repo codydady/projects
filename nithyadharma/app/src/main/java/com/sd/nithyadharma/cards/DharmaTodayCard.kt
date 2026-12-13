@@ -69,6 +69,7 @@ fun DharmaTodayCardContent(
             style = MaterialTheme.typography.titleMedium,
             color = textColor,
             maxLines = 2,
+            softWrap = true,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier
                 .fillMaxWidth()

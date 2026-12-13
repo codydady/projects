@@ -3,7 +3,7 @@ package com.sd.nithyadharma.util
 import com.sd.nithyadharma.model.HoroscopeAttr
 import com.sd.nithyadharma.model.HoroscopeAttr.Planet
 import com.sd.nithyadharma.model.NDLanguage
-import com.sd.nithyadharma.model.PanchangaAttr.Rasi
+import com.sd.nithyadharma.model.HinduCalendarAttr.Rasi
 import kotlinx.serialization.Serializable
 import kotlin.math.roundToInt
 
@@ -36,7 +36,7 @@ enum class PlanetaryFriendshipStatus {
     FRIEND, NEUTRAL, ENEMY
 }
 
-// Extension to get the ruling Planet (Lord) for each Rasi in PanchangaAttr.Rasi
+// Extension to get the ruling Planet (Lord) for each Rasi in HinduCalendarAttr.Rasi
 @Serializable
 val Rasi.lord: Planet
     get() = when (this) {

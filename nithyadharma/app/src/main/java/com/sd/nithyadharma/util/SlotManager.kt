@@ -18,7 +18,7 @@ object SlotManager {
     private val _currentSlot = MutableStateFlow(determineCurrentSlot())
     val currentSlot: StateFlow<TimeSlotConfig> = _currentSlot.asStateFlow()
 
-    fun determineCurrentSlot(now: LocalTime = LocalTime.now(Constants.INDIA_ZONE)): TimeSlotConfig {
+    fun determineCurrentSlot(now: LocalTime = CommonFunctions.getCurrentTime()): TimeSlotConfig {
         return slotConfigs.firstOrNull { it.isTimeInSlot(now) } ?: slotConfigs.first()
     }
 
@@ -37,7 +37,7 @@ object SlotManager {
         }
     }
 
-    fun getNextSlotBoundaryEpochMs(now: LocalDateTime = CommonFunctions.getCurrentTime()): Long {
+    fun getNextSlotBoundaryEpochMs(now: LocalDateTime = CommonFunctions.getCurrentDateTime()): Long {
         val currentSlot = determineCurrentSlot(now.toLocalTime())
         val slotEndTime = LocalTime.parse(currentSlot.endTime)
 
@@ -46,7 +46,7 @@ object SlotManager {
             nextBoundary = nextBoundary.plusDays(1)
         }
 
-        return nextBoundary.atZone(Constants.INDIA_ZONE).toInstant().toEpochMilli()
+        return nextBoundary.atZone(Constants.userLocation.zoneId).toInstant().toEpochMilli()
     }
 
     private fun parseSlotsFromJson(jsonString: String): List<TimeSlotConfig> {

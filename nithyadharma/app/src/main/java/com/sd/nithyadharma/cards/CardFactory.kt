@@ -15,6 +15,7 @@ enum class CardType {
     MUSIC,         // WE WILL HAVE THE SONG NAME ALONE TO CREATE IN PAYLOAD
     RATING_SHARE,
     GREETING,
+    DAILY_CALENDAR,
     TODAYS_DHARMA,
     COUNTER,
     RASI_PALAN,
@@ -22,11 +23,10 @@ enum class CardType {
     HINDU_CALENDAR,
     LIGHT_A_LAMP,
     TEMPLE_NEEDS, // we can ignore recreation of this card as the user wouldve whatsapped rqst
-    PANCHANGAM,
     DP_NOTIFICATION,
     MAP,        // aint used as a card, the screen is used by me for now.
-    NAAL_KAATTI,
-    FUTURE_N_DAYS
+    GAME_TEMPLE_RUN,
+    QUIZ
 }
 
 enum class CardMode {
@@ -52,22 +52,25 @@ data class CardModel(
     */
 )
 
-
 object CardFactory {
 
     // --- 1. CONSTANTS ---
+    const val CARD_EXPIRY_OFFSET_WEEK = 168 * 60 * 60 * 1000L // 1 week used by daily calendar
     const val CARD_EXPIRY_OFFSET_LONG = 72 * 60 * 60 * 1000L // 3 days used by temple of day
-    const val CARD_EXPIRY_OFFSET_MEDIUM = 25 * 60 * 60 * 1000L // 1 day + 1 hr for normal cards
+    const val CARD_EXPIRY_OFFSET_MEDIUM = 23 * 60 * 60 * 1000L // 1 day - 1 hr for normal cards
     const val CARD_EXPIRY_OFFSET_SHORT = 4 * 60 * 60 * 1000L // 4 hours for i donno
 
     fun makeCard(
         mode: CardMode,
         type: CardType,
         serializedJson: String? = null,  //imp populated on read only
-        expiryOffsetMillis: Long? = null,
+        expiryOffsetMillis: Long? = null, //default value if none supplied
         customParams: Map<String, JsonElement>? = null // imp populated on write only
     ): CardModel {
         Log.d("CardFactory", "card mode ${mode} and type ${type} ")
+
+        val effectiveExpiryOffset = expiryOffsetMillis
+            ?: CommonFunctions.getExpiryOffset(type)
 
         return when (mode) {
             CardMode.READ -> {
@@ -84,14 +87,14 @@ object CardFactory {
             CardMode.WRITE_FG -> {
 //                val payloadJson = customParams?.let { Json.encodeToString(it) }
                 val type = requireNotNull(type) { "type cannot be null in WRITE_FG mode" }
-                val expiryOffsetMillis = requireNotNull(expiryOffsetMillis) {
-                    Log.e("CardFactory", "expiryOffsetMillis is null in WRITE_FG mode for new card of type $type")
-                    "expiryOffsetMillis cannot be null in WRITE_FG mode"
-                }
+//                val expiryOffsetMillis = requireNotNull(expiryOffsetMillis) {
+//                    Log.e("CardFactory", "expiryOffsetMillis is null in WRITE_FG mode for new card of type $type")
+//                    "expiryOffsetMillis cannot be null in WRITE_FG mode"
+//                }
                 createCardWrapper(
                     type = type,
                     customParams = customParams, // passing string as is as it comes encoded from map to json string
-                    expiryOffsetMillis = expiryOffsetMillis
+                    expiryOffsetMillis = effectiveExpiryOffset
                 )
             }
 
@@ -120,7 +123,6 @@ private fun getLoggingKey(
 ): String = when (type) {
     CardType.MUSIC           -> customParams?.get("audioKey")?.toString()?.trim('"')?.lowercase() ?: type.toEnglish()
     CardType.TODAYS_DHARMA   -> customParams?.get("postExcerpt")?.toString()?.trim('"')?.lowercase() ?: type.toEnglish()
-//    CardType.DP_NOTIFICATION -> customParams?.get("message")?.toString()?.trim('"')?.lowercase() ?: type.toEnglish()
     CardType.DP_NOTIFICATION -> {
         val titleKey = customParams?.get("title")?.toString()?.trim('"')?.lowercase()
         val messageKey = customParams?.get("message")?.toString()?.trim('"')?.lowercase()

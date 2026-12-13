@@ -30,15 +30,14 @@ import com.sd.nithyadharma.model.HoroscopeAttr.PlanetPosition
 import com.sd.nithyadharma.model.HoroscopeAttr.dbaName
 import com.sd.nithyadharma.model.HoroscopeAttr.planetName
 import com.sd.nithyadharma.model.HoroscopeAttr.planetShortName
-import com.sd.nithyadharma.model.PanchangaAttr.Rasi
-import com.sd.nithyadharma.model.PanchangaAttr.karanaName
-import com.sd.nithyadharma.model.PanchangaAttr.nakshatraName
-import com.sd.nithyadharma.model.PanchangaAttr.tithiName
-import com.sd.nithyadharma.model.PanchangaAttr.vaaraName
-import com.sd.nithyadharma.model.PanchangaAttr.yogaName
+import com.sd.nithyadharma.model.HinduCalendarAttr.Rasi
+import com.sd.nithyadharma.model.HinduCalendarAttr.karanaName
+import com.sd.nithyadharma.model.HinduCalendarAttr.nakshatraName
+import com.sd.nithyadharma.model.HinduCalendarAttr.thithiName
+import com.sd.nithyadharma.model.HinduCalendarAttr.vaaraName
+import com.sd.nithyadharma.model.HinduCalendarAttr.yogaName
 import com.sd.nithyadharma.util.HoroscopeCalculator
 import com.sd.nithyadharma.util.Constants.dttmFormatter
-import com.sd.nithyadharma.util.FirebaseAppAnalytics
 import java.time.LocalDate
 import java.time.LocalTime
 import kotlin.math.roundToInt
@@ -86,8 +85,8 @@ fun HoroscopeScreen(
                 isCalculated = true
 
                 // send the user input details to firebase
-                FirebaseAppAnalytics.logHoroscopeInputs(params)
-                Log.d("HoroscopeScreen", "sent data to firebase")
+//                FirebaseAppAnalytics.logHoroscopeInputs(params)
+//                Log.d("HoroscopeScreen", "sent data to firebase")
 
                 // todo - may be we should cache it now.
             } catch (e: Exception) {
@@ -233,7 +232,7 @@ fun PanchangaDetails(panchanga: Panchanga, currentLang: NDLanguage) {
     Column(modifier = Modifier.padding(8.dp)) {
         Text(LocaleManager.getString("str_vr", currentLang) + " : " + vaaraName(panchanga.vara, currentLang))
         Text(LocaleManager.getString("str_nk", currentLang) + " : " + nakshatraName(panchanga.nakshatra, currentLang))
-        Text(LocaleManager.getString("str_tt", currentLang) + " : " + tithiName(panchanga.tithi, currentLang))
+        Text(LocaleManager.getString("str_tt", currentLang) + " : " + thithiName(panchanga.tithi, currentLang))
         Text(LocaleManager.getString("str_yg", currentLang) + " : " + yogaName(panchanga.yoga, currentLang))
         Text(LocaleManager.getString("str_kr", currentLang) + " : " + karanaName(panchanga.karana, currentLang))
     }

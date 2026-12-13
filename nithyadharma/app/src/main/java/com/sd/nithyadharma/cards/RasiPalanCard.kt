@@ -29,7 +29,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.sd.nithyadharma.model.HoroscopeAttr
 import com.sd.nithyadharma.model.NDLanguage
-import com.sd.nithyadharma.model.PanchangaAttr.rasiName
+import com.sd.nithyadharma.model.HinduCalendarAttr.rasiName
 import com.sd.nithyadharma.util.DailyRasiPalanReport
 import com.sd.nithyadharma.util.LocalAppLanguage
 import com.sd.nithyadharma.util.OutcomeResult

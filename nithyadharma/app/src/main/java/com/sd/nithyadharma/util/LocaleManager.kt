@@ -1,4 +1,7 @@
 import com.sd.nithyadharma.model.NDLanguage
+import com.sd.nithyadharma.util.CommonFunctions
+import java.time.LocalDate
+import java.time.LocalDateTime
 import java.util.Formatter
 
 /**
@@ -25,10 +28,10 @@ object LocaleManager {
             NDLanguage.HI to "अपने आप को आगे बढ़ाएं"
         ),
         "greeting" to mapOf(
-            NDLanguage.EN to "Hi there !",
-            NDLanguage.TA to "வணக்கம்",
-            NDLanguage.KA to "ನಮಸ್ಕಾರ!",
-            NDLanguage.HI to "नमस्ते !"
+            NDLanguage.EN to "Begin the day with Dharma",
+            NDLanguage.TA to "இந்த நாள் இனிய நாள்!",
+            NDLanguage.KA to "ಈ ದಿನವು ಶುಭದಿನವಾಗಿರಲಿ!",
+            NDLanguage.HI to "यह दिन मंगलमय हो!"
         ),
         "good_morning" to mapOf(
             NDLanguage.EN to "Good Morning",
@@ -72,11 +75,11 @@ object LocaleManager {
             NDLanguage.KA to "ಈ ಆಪ್ ನಿಮಗೆ ಇಷ್ಟವಾದರೆ ದಯವಿಟ್ಟು ರೇಟ್ ಮಾಡಿ ಮತ್ತು ಹಂಚಿಕೊಳ್ಳಿ! 🙏",
             NDLanguage.HI to "आशा है आपको यह ऐप पसंद आया होगा। अगर हाँ तो कृपया रेट करें और शेयर करें! 🙏"
         ),
-        "start_slot" to mapOf(
-            NDLanguage.EN to "Let's play the song of the slot!",
-            NDLanguage.TA to "இப்பொழுதிற்கான பாடலுடன் துவக்கலாமா!",
-            NDLanguage.KA to "ಈ ಸಮಯದ ಹಾಡನ್ನು ಕೇಳುತ್ತಾ ಪ್ರಾರಂಭಿಸೋಣವೇ!",
-            NDLanguage.HI to "आइए इस समय का गीत बजाएं!"
+        "todays_quote" to mapOf(
+            NDLanguage.EN to "Today's quote:",
+            NDLanguage.TA to "இன்றைய பொன்மொழி:",
+            NDLanguage.KA to "ಇಂದಿನ ನುಡಿಮುತ್ತು:",
+            NDLanguage.HI to "आज का सुविचार:"
         ),
         "welcome_title" to mapOf(
             NDLanguage.EN to "Welcome!",
@@ -156,11 +159,23 @@ object LocaleManager {
             NDLanguage.KA to "ಹಿಂದೂ ಪಂಚಾಂಗ",
             NDLanguage.HI to "हिंदू कैलेंडर"
         ),
+        "quiz" to mapOf(
+            NDLanguage.EN to "Quiz !",
+            NDLanguage.TA to "வினாடி வினா !",
+            NDLanguage.KA to "ಪ್ರಶ್ನೋತ್ತರ !",
+            NDLanguage.HI to "प्रश्नोत्तरी !"
+        ),
         "counter" to mapOf(
             NDLanguage.EN to "Manthra Counter",
             NDLanguage.TA to "மந்திர மாலை",
             NDLanguage.KA to "ಮಂತ್ರ ಎಣಿಕೆ",
             NDLanguage.HI to "मंत्र गणक"
+        ),
+        "game_temple_run" to mapOf(
+            NDLanguage.EN to "Temple Quest",
+            NDLanguage.TA to "கோயில் வேட்டை",
+            NDLanguage.KA to "ದೇವಾಲಯದ ಸಾಹಸ",
+            NDLanguage.HI to "मंदिर अभियान"
         ),
         "btn_tm" to mapOf(
             NDLanguage.EN to "Temple Guide",
@@ -300,6 +315,12 @@ object LocaleManager {
             NDLanguage.KA to "ತನಕ",
             NDLanguage.HI to "तक"
         ),
+        "str_score_valid_until" to mapOf(
+            NDLanguage.EN to "Value of time until %1s",
+            NDLanguage.TA to "நேரத்தின் மதிப்பு %1s வரை",
+            NDLanguage.KA to "ಸಮಯದ ಮಾನ್ಯತೆ %1s ವರೆಗೆ",
+            NDLanguage.HI to "%1s तक समय मान्य है"
+        ),
         "str_ya" to mapOf(
             NDLanguage.EN to "Yama Ganda",
             NDLanguage.TA to "எம கண்டம்",
@@ -318,6 +339,24 @@ object LocaleManager {
             NDLanguage.KA to "ಶುಭ ಸಮಯಗಳು",
             NDLanguage.HI to "शुभ समय"
         ),
+        "str_samvatsara" to mapOf(
+            NDLanguage.EN to "Samvatsara",
+            NDLanguage.TA to "சம்வத்சரம்",
+            NDLanguage.KA to "ಸಂವತ್ಸರ",
+            NDLanguage.HI to "संवत्सर"
+        ),
+        "str_ruthu" to mapOf(
+            NDLanguage.EN to "Ruthu",
+            NDLanguage.TA to "ருது",
+            NDLanguage.KA to "ಋತು",
+            NDLanguage.HI to "ऋतु"
+        ),
+        "str_ayana" to mapOf(
+            NDLanguage.EN to "Ayana",
+            NDLanguage.TA to "அயனம்",
+            NDLanguage.KA to "ಅಯನ",
+            NDLanguage.HI to "अयन"
+        ),
         "str_pk" to mapOf(
             NDLanguage.EN to "Paksha",
             NDLanguage.TA to "பக்ஷம்",
@@ -325,13 +364,13 @@ object LocaleManager {
             NDLanguage.HI to "पक्ष"
         ),
         "str_valarpirai" to mapOf(
-            NDLanguage.EN to "Shukla",
+            NDLanguage.EN to "Shukla Paksha",
             NDLanguage.TA to "வளர்பிறை",
             NDLanguage.KA to "ಶುಕ್ಲ",
             NDLanguage.HI to "शुक्ल पक्ष"
         ),
         "str_theipirai" to mapOf(
-            NDLanguage.EN to "Krishna",
+            NDLanguage.EN to "Krishna Paksha",
             NDLanguage.TA to "தேய்பிறை",
             NDLanguage.KA to "ಕೃಷ್ಣ",
             NDLanguage.HI to "कृष्ण पक्ष"
@@ -353,6 +392,12 @@ object LocaleManager {
             NDLanguage.TA to "நக்ஷத்ரம்",
             NDLanguage.KA to "ನಕ್ಷತ್ರ",
             NDLanguage.HI to "नक्षत्र"
+        ),
+        "str_ruthu" to mapOf(
+            NDLanguage.EN to "Ruthu",
+            NDLanguage.TA to "ருது",
+            NDLanguage.KA to "ಋತು",
+            NDLanguage.HI to "ऋतु"
         ),
         "str_yg" to mapOf(
             NDLanguage.EN to "Yoga",
@@ -377,6 +422,12 @@ object LocaleManager {
             NDLanguage.TA to "மாதம்",
             NDLanguage.KA to "ಮಾಸ",
             NDLanguage.HI to "मास"
+        ),
+        "str_lunar_month" to mapOf(
+            NDLanguage.EN to "Lunar Month",
+            NDLanguage.TA to "சந்திர மாதம்",
+            NDLanguage.KA to "ಚಾಂದ್ರ ಮಾಸ",
+            NDLanguage.HI to "चंद्र मास"
         ),
         "str_muhurtha" to mapOf(
             NDLanguage.EN to "Subha Muhurtham",
@@ -431,6 +482,12 @@ object LocaleManager {
             NDLanguage.TA to "தெய்வீக இசை",
             NDLanguage.KA to "ಭಕ್ತಿಗೀತೆ",
             NDLanguage.HI to "भक्ति गीत"
+        ),
+        "daily_calendar" to mapOf(
+            NDLanguage.EN to "Daily Calendar",
+            NDLanguage.TA to "தினசரி நாள்காட்டி",
+            NDLanguage.KA to "ದೈನಂದಿನ ಕ್ಯಾಲೆಂಡರ್",
+            NDLanguage.HI to "दैनिक पंचांग"
         ),
         "panchangam" to mapOf(
             NDLanguage.EN to "Panchangam",
@@ -552,15 +609,16 @@ object LocaleManager {
             NDLanguage.KA to "ನಾಳೆ",
             NDLanguage.HI to "कल"
         ),
+        // apart from english rest of langs dont use am/pm
         "str_timeend" to mapOf(
             NDLanguage.EN to "%1\$s, until %2\$s %3\$s %4\$s %5\$s",
             NDLanguage.TA to "%1\$s, %2\$s %3\$s %4\$s மணி வரை",
             NDLanguage.KA to "%1\$s, %2\$s %3\$s %4\$s ರವರೆಗೆ",
-            NDLanguage.HI to "%1\$s, %2\$s %3\$s %4\$s %5\$s तक"
+            NDLanguage.HI to "%1\$s, %2\$s %3\$s %4\$s तक"
         ),
         "str_fut_timeend" to mapOf(
             NDLanguage.EN to "%1\$s, until %2\$s %3\$s %4\$s, then %5\$s",
-            NDLanguage.TA to "%1\$s, %2\$s %3\$s மணி வரை, பின்னர் %5\$s",
+            NDLanguage.TA to "%1\$s, %2\$s %3\$s %4\$s மணி வரை, பின்னர் %5\$s",
             NDLanguage.KA to "%1\$s, %2\$s %3\$s %4\$s ರವರೆಗೆ, ನಂತರ %5\$s",
             NDLanguage.HI to "%1\$s, %2\$s %3\$s %4\$s तक, फिर %5\$s"
         ),
@@ -1593,8 +1651,699 @@ object LocaleManager {
             NDLanguage.TA to "கிம்ஸ்துக்ன",
             NDLanguage.KA to "ಕಿಂಸ್ತುಘ್ನ",
             NDLanguage.HI to "किम्स्तुघ्न"
+        ),
+        // 60 years for panchangam - ss added 4/11/2026
+        "sa_prabhava" to mapOf(
+            NDLanguage.EN to "Prabhava",
+            NDLanguage.TA to "பிரபவ",
+            NDLanguage.KA to "ಪ್ರಭವ",
+            NDLanguage.HI to "प्रभव"
+        ),
+        "sa_vibhava" to mapOf(
+            NDLanguage.EN to "Vibhava",
+            NDLanguage.TA to "விபவ",
+            NDLanguage.KA to "ವಿಭವ",
+            NDLanguage.HI to "विभव"
+        ),
+        "sa_shukla" to mapOf(
+            NDLanguage.EN to "Shukla",
+            NDLanguage.TA to "சுக்கில",
+            NDLanguage.KA to "ಶುಕ್ಲ",
+            NDLanguage.HI to "शुक्ल"
+        ),
+        "sa_pramodoota" to mapOf(
+            NDLanguage.EN to "Pramodoota",
+            NDLanguage.TA to "பிரமோதூத",
+            NDLanguage.KA to "ಪ್ರಮೋದೂತ",
+            NDLanguage.HI to "प्रमोदूत"
+        ),
+        "sa_prajotpatti" to mapOf(
+            NDLanguage.EN to "Prajotpatti",
+            NDLanguage.TA to "பிரஜோற்பத்தி",
+            NDLanguage.KA to "ಪ್ರಜೋತ್ಪತ್ತಿ",
+            NDLanguage.HI to "प्रजोत्पत्ति"
+        ),
+        "sa_angirasa" to mapOf(
+            NDLanguage.EN to "Angirasa",
+            NDLanguage.TA to "ஆங்கீரச",
+            NDLanguage.KA to "ಅಂಗೀರಸ",
+            NDLanguage.HI to "आंगिरस"
+        ),
+        "sa_srimukha" to mapOf(
+            NDLanguage.EN to "Shrimukha",
+            NDLanguage.TA to "ஸ்ரீமுக",
+            NDLanguage.KA to "ಶ್ರೀಮುಖ",
+            NDLanguage.HI to "श्रीमुख"
+        ),
+        "sa_bhava" to mapOf(
+            NDLanguage.EN to "Bhava",
+            NDLanguage.TA to "பவ",
+            NDLanguage.KA to "ಭಾವ",
+            NDLanguage.HI to "भाव"
+        ),
+        "sa_yuva" to mapOf(
+            NDLanguage.EN to "Yuva",
+            NDLanguage.TA to "யுவ",
+            NDLanguage.KA to "ಯುವ",
+            NDLanguage.HI to "युव"
+        ),
+        "sa_dhata" to mapOf(
+            NDLanguage.EN to "Dhata",
+            NDLanguage.TA to "தாது",
+            NDLanguage.KA to "ಧಾತೃ",
+            NDLanguage.HI to "धाता"
+        ),
+        "sa_ishvara" to mapOf(
+            NDLanguage.EN to "Ishvara",
+            NDLanguage.TA to "ஈஸ்வர",
+            NDLanguage.KA to "ಈಶ್ವರ",
+            NDLanguage.HI to "ईश्वर"
+        ),
+        "sa_bahudhanya" to mapOf(
+            NDLanguage.EN to "Bahudhanya",
+            NDLanguage.TA to "வெகுதான்ய",
+            NDLanguage.KA to "ಬಹುಧಾನ್ಯ",
+            NDLanguage.HI to "बहुधान्य"
+        ),
+        "sa_pramathi" to mapOf(
+            NDLanguage.EN to "Pramathi",
+            NDLanguage.TA to "பிரமாதி",
+            NDLanguage.KA to "ಪ್ರಮಾಥಿ",
+            NDLanguage.HI to "प्रमाथी"
+        ),
+        "sa_vikrama" to mapOf(
+            NDLanguage.EN to "Vikrama",
+            NDLanguage.TA to "விக்கிரம",
+            NDLanguage.KA to "ವಿಕ್ರಮ",
+            NDLanguage.HI to "विक्रम"
+        ),
+        "sa_vrisha" to mapOf(
+            NDLanguage.EN to "Vrisha",
+            NDLanguage.TA to "விஷு",
+            NDLanguage.KA to "ವೃಷ",
+            NDLanguage.HI to "वृष"
+        ),
+        "sa_chitrabhanu" to mapOf(
+            NDLanguage.EN to "Chitrabhanu",
+            NDLanguage.TA to "சித்திரபானு",
+            NDLanguage.KA to "ಚಿತ್ರಭಾನು",
+            NDLanguage.HI to "चित्रभानु"
+        ),
+        "sa_svabhanu" to mapOf(
+            NDLanguage.EN to "Svabhanu",
+            NDLanguage.TA to "சுபானு",
+            NDLanguage.KA to "ಸ್ವಭಾನು",
+            NDLanguage.HI to "स्वभानु"
+        ),
+        "sa_tarana" to mapOf(
+            NDLanguage.EN to "Tarana",
+            NDLanguage.TA to "தாரண",
+            NDLanguage.KA to "ತಾರಣ",
+            NDLanguage.HI to "तारण"
+        ),
+        "sa_parthiva" to mapOf(
+            NDLanguage.EN to "Parthiva",
+            NDLanguage.TA to "பார்த்திப",
+            NDLanguage.KA to "ಪಾರ್ಥಿವ",
+            NDLanguage.HI to "पार्थिव"
+        ),
+        "sa_vyaya" to mapOf(
+            NDLanguage.EN to "Vyaya",
+            NDLanguage.TA to "விய",
+            NDLanguage.KA to "ವ್ಯಯ",
+            NDLanguage.HI to "व्यय"
+        ),
+        "sa_sarvajit" to mapOf(
+            NDLanguage.EN to "Sarvajit",
+            NDLanguage.TA to "சர்வஜித்து",
+            NDLanguage.KA to "ಸರ್ವಜಿತ್",
+            NDLanguage.HI to "सर्वजित्"
+        ),
+        "sa_sarvadhari" to mapOf(
+            NDLanguage.EN to "Sarvadhari",
+            NDLanguage.TA to "சர்வதாரி",
+            NDLanguage.KA to "ಸರ್ವಧಾರಿ",
+            NDLanguage.HI to "सर्वधारी"
+        ),
+        "sa_virodhi" to mapOf(
+            NDLanguage.EN to "Virodhi",
+            NDLanguage.TA to "விரோதி",
+            NDLanguage.KA to "ವಿರೋಧಿ",
+            NDLanguage.HI to "विरोधी"
+        ),
+        "sa_vikruti" to mapOf(
+            NDLanguage.EN to "Vikruti",
+            NDLanguage.TA to "விக்ருதி",
+            NDLanguage.KA to "ವಿಕೃತಿ",
+            NDLanguage.HI to "विकृति"
+        ),
+        "sa_khara" to mapOf(
+            NDLanguage.EN to "Khara",
+            NDLanguage.TA to "கர",
+            NDLanguage.KA to "ಖರ",
+            NDLanguage.HI to "खर"
+        ),
+        "sa_nandana" to mapOf(
+            NDLanguage.EN to "Nandana",
+            NDLanguage.TA to "நந்தன",
+            NDLanguage.KA to "ನಂದನ",
+            NDLanguage.HI to "नन्दन"
+        ),
+        "sa_vijaya" to mapOf(
+            NDLanguage.EN to "Vijaya",
+            NDLanguage.TA to "விஜய",
+            NDLanguage.KA to "ವಿಜಯ",
+            NDLanguage.HI to "विजय"
+        ),
+        "sa_jaya" to mapOf(
+            NDLanguage.EN to "Jaya",
+            NDLanguage.TA to "ஜய",
+            NDLanguage.KA to "ಜಯ",
+            NDLanguage.HI to "जय"
+        ),
+        "sa_manmatha" to mapOf(
+            NDLanguage.EN to "Manmatha",
+            NDLanguage.TA to "மன்மத",
+            NDLanguage.KA to "ಮನ್ಮಥ",
+            NDLanguage.HI to "मन्मथ"
+        ),
+        "sa_durmukhi" to mapOf(
+            NDLanguage.EN to "Durmukhi",
+            NDLanguage.TA to "துன்முகி",
+            NDLanguage.KA to "ದುರ್ಮುಖಿ",
+            NDLanguage.HI to "दुर्मुखी"
+        ),
+        "sa_hevilambi" to mapOf(
+            NDLanguage.EN to "Hevilambi",
+            NDLanguage.TA to "ஹேவிளம்பி",
+            NDLanguage.KA to "ಹೇವಿಳಂಬಿ",
+            NDLanguage.HI to "हेविलम्बी"
+        ),
+        "sa_vilambi" to mapOf(
+            NDLanguage.EN to "Vilambi",
+            NDLanguage.TA to "விளம்பி",
+            NDLanguage.KA to "ವಿಳಂಬಿ",
+            NDLanguage.HI to "विलम्बी"
+        ),
+        "sa_vikari" to mapOf(
+            NDLanguage.EN to "Vikari",
+            NDLanguage.TA to "விகாரி",
+            NDLanguage.KA to "ವಿಕಾರಿ",
+            NDLanguage.HI to "विकारी"
+        ),
+        "sa_sharvari" to mapOf(
+            NDLanguage.EN to "Sharvari",
+            NDLanguage.TA to "சார்வரி",
+            NDLanguage.KA to "ಶಾರ್ವರಿ",
+            NDLanguage.HI to "शार्वरी"
+        ),
+        "sa_plava" to mapOf(
+            NDLanguage.EN to "Plava",
+            NDLanguage.TA to "பிலவ",
+            NDLanguage.KA to "ಪ್ಲವ",
+            NDLanguage.HI to "प्लव"
+        ),
+        "sa_shubhakrit" to mapOf(
+            NDLanguage.EN to "Shubhakrit",
+            NDLanguage.TA to "சுபகிருது",
+            NDLanguage.KA to "ಶುಭಕೃತ್",
+            NDLanguage.HI to "शुभकृत्"
+        ),
+        "sa_shobhakrit" to mapOf(
+            NDLanguage.EN to "Shobhakrit",
+            NDLanguage.TA to "சோபகிருது",
+            NDLanguage.KA to "ಶೋಭಕೃತ್",
+            NDLanguage.HI to "शोभकृत्"
+        ),
+        "sa_krodhi" to mapOf(
+            NDLanguage.EN to "Krodhi",
+            NDLanguage.TA to "குரோதி",
+            NDLanguage.KA to "ಕ್ರೋಧಿ",
+            NDLanguage.HI to "क्रोधी"
+        ),
+        "sa_vishvavasu" to mapOf(
+            NDLanguage.EN to "Vishvavasu",
+            NDLanguage.TA to "விசுவாவசு",
+            NDLanguage.KA to "ವಿಶ್ವಾವಸು",
+            NDLanguage.HI to "विश्वावसु"
+        ),
+        "sa_parabhava" to mapOf(
+            NDLanguage.EN to "Parabhava",
+            NDLanguage.TA to "பராபவ",
+            NDLanguage.KA to "ಪರಾಭವ",
+            NDLanguage.HI to "पराभव"
+        ),
+        "sa_plavanga" to mapOf(
+            NDLanguage.EN to "Plavanga",
+            NDLanguage.TA to "பிலவங்க",
+            NDLanguage.KA to "ಪ್ಲವಂಗ",
+            NDLanguage.HI to "प्लवंग"
+        ),
+        "sa_kilaka" to mapOf(
+            NDLanguage.EN to "Kilaka",
+            NDLanguage.TA to "கீலக",
+            NDLanguage.KA to "ಕೀಲಕ",
+            NDLanguage.HI to "कीलक"
+        ),
+        "sa_saumya" to mapOf(
+            NDLanguage.EN to "Saumya",
+            NDLanguage.TA to "சௌமிய",
+            NDLanguage.KA to "ಸೌಮ್ಯ",
+            NDLanguage.HI to "सौम्य"
+        ),
+        "sa_sadharana" to mapOf(
+            NDLanguage.EN to "Sadharana",
+            NDLanguage.TA to "சாதாரண",
+            NDLanguage.KA to "ಸಾಧಾರಣ",
+            NDLanguage.HI to "साधारण"
+        ),
+        "sa_virodhikrit" to mapOf(
+            NDLanguage.EN to "Virodhikrit",
+            NDLanguage.TA to "விரோதிகிருது",
+            NDLanguage.KA to "ವಿರೋಧಿಕೃತ್",
+            NDLanguage.HI to "विरोधिकृत्"
+        ),
+        "sa_paridhavi" to mapOf(
+            NDLanguage.EN to "Paridhavi",
+            NDLanguage.TA to "பரிதாபி",
+            NDLanguage.KA to "ಪರಿಧಾವಿ",
+            NDLanguage.HI to "परिधावी"
+        ),
+        "sa_pramadi" to mapOf(
+            NDLanguage.EN to "Pramadi",
+            NDLanguage.TA to "பிரமாதீ",
+            NDLanguage.KA to "ಪ್ರಮಾದಿ",
+            NDLanguage.HI to "प्रमादी"
+        ),
+        "sa_ananda" to mapOf(
+            NDLanguage.EN to "Ananda",
+            NDLanguage.TA to "ஆனந்த",
+            NDLanguage.KA to "ಆನಂದ",
+            NDLanguage.HI to "आनन्द"
+        ),
+        "sa_rakshasa" to mapOf(
+            NDLanguage.EN to "Rakshasa",
+            NDLanguage.TA to "ராட்சச",
+            NDLanguage.KA to "ರಾಕ್ಷಸ",
+            NDLanguage.HI to "राक्षस"
+        ),
+        "sa_nala" to mapOf(
+            NDLanguage.EN to "Nala",
+            NDLanguage.TA to "நள",
+            NDLanguage.KA to "ನಳ",
+            NDLanguage.HI to "नल"
+        ),
+        "sa_pingala" to mapOf(
+            NDLanguage.EN to "Pingala",
+            NDLanguage.TA to "பிங்கள",
+            NDLanguage.KA to "ಪಿಂಗಳ",
+            NDLanguage.HI to "पिङ्गल"
+        ),
+        "sa_kalayukta" to mapOf(
+            NDLanguage.EN to "Kalayukta",
+            NDLanguage.TA to "காளயுக்தி",
+            NDLanguage.KA to "ಕಾಳಯುಕ್ತಿ",
+            NDLanguage.HI to "कालयुक्त"
+        ),
+        "sa_siddharthi" to mapOf(
+            NDLanguage.EN to "Siddharthi",
+            NDLanguage.TA to "சித்தார்த்தி",
+            NDLanguage.KA to "ಸಿದ್ಧಾರ್ಥಿ",
+            NDLanguage.HI to "सिद्धार्थी"
+        ),
+        "sa_raudri" to mapOf(
+            NDLanguage.EN to "Raudri",
+            NDLanguage.TA to "ரௌத்திரி",
+            NDLanguage.KA to "ರೌದ್ರಿ",
+            NDLanguage.HI to "रौद्री"
+        ),
+        "sa_durmati" to mapOf(
+            NDLanguage.EN to "Durmati",
+            NDLanguage.TA to "துன்மதி",
+            NDLanguage.KA to "ದುರ್ಮತಿ",
+            NDLanguage.HI to "दुर्मति"
+        ),
+        "sa_dundubhi" to mapOf(
+            NDLanguage.EN to "Dundubhi",
+            NDLanguage.TA to "துந்துபி",
+            NDLanguage.KA to "ದುಂದುಭಿ",
+            NDLanguage.HI to "दुन्दुभि"
+        ),
+        "sa_rudhirodgari" to mapOf(
+            NDLanguage.EN to "Rudhirodgari",
+            NDLanguage.TA to "ருதிரோத்காரி",
+            NDLanguage.KA to "ರುಧಿರೋದ್ಗಾರಿ",
+            NDLanguage.HI to "रुधिरोद्गारी"
+        ),
+        "sa_raktakshi" to mapOf(
+            NDLanguage.EN to "Raktakshi",
+            NDLanguage.TA to "ரக்தாட்சி",
+            NDLanguage.KA to "ರಕ್ತಾಕ್ಷಿ",
+            NDLanguage.HI to "रक्ताक्षि"
+        ),
+        "sa_krodhana" to mapOf(
+            NDLanguage.EN to "Krodhana",
+            NDLanguage.TA to "குரோதன",
+            NDLanguage.KA to "ಕ್ರೋಧನ",
+            NDLanguage.HI to "क्रोधन"
+        ),
+        "sa_akshaya" to mapOf(
+            NDLanguage.EN to "Akshaya",
+            NDLanguage.TA to "அட்சய",
+            NDLanguage.KA to "ಅಕ್ಷಯ",
+            NDLanguage.HI to "अक्षय"
+        ),
+
+        // hindu calendar entries
+        "hc_ekadasi" to mapOf(
+            NDLanguage.EN to "Ekadasi",
+            NDLanguage.TA to "ஏகாதசி",
+            NDLanguage.KA to "ಏಕಾದಶಿ",
+            NDLanguage.HI to "एकादशी"
+        ),
+
+        "hc_sashti" to mapOf(
+            NDLanguage.EN to "Sashti",
+            NDLanguage.TA to "சஷ்டி",
+            NDLanguage.KA to "ಷಷ್ಠಿ",
+            NDLanguage.HI to "षष्ठी"
+        ),
+
+        "hc_ashtami" to mapOf(
+            NDLanguage.EN to "Ashtami",
+            NDLanguage.TA to "அஷ்டமி",
+            NDLanguage.KA to "ಅಷ್ಟಮಿ",
+            NDLanguage.HI to "अष्टमी"
+        ),
+
+        "hc_theipirai_ashtami" to mapOf(
+            NDLanguage.EN to "Theipirai Ashtami",
+            NDLanguage.TA to "தேய்பிறை அஷ்டமி",
+            NDLanguage.KA to "ಕೃಷ್ಣ ಪಕ್ಷ ಅಷ್ಟಮಿ",
+            NDLanguage.HI to "कृष्ण पक्ष अष्टमी"
+        ),
+
+        "hc_pradosham" to mapOf(
+            NDLanguage.EN to "Pradosham",
+            NDLanguage.TA to "பிரதோஷம்",
+            NDLanguage.KA to "ಪ್ರದೋಷ",
+            NDLanguage.HI to "प्रदोष"
+        ),
+
+        "hc_pounami" to mapOf(
+            NDLanguage.EN to "Pournami",
+            NDLanguage.TA to "பௌர்ணமி",
+            NDLanguage.KA to "ಪೌರ್ಣಮಿ",
+            NDLanguage.HI to "पूर्णिमा"
+        ),
+
+        "hc_amavasai" to mapOf(
+            NDLanguage.EN to "Amavasai",
+            NDLanguage.TA to "அமாவாசை",
+            NDLanguage.KA to "ಅಮಾವಾಸ್ಯೆ",
+            NDLanguage.HI to "अमावस्या"
+        ),
+
+        "hc_krithigai" to mapOf(
+            NDLanguage.EN to "Krithigai",
+            NDLanguage.TA to "கிருத்திகை",
+            NDLanguage.KA to "ಕೃತ್ತಿಕಾ",
+            NDLanguage.HI to "कृत्तिका"
+        ),
+
+        "hc_sankatahara_chaturthi" to mapOf(
+            NDLanguage.EN to "Sankatahara Chaturthi",
+            NDLanguage.TA to "சங்கடஹர சதுர்த்தி",
+            NDLanguage.KA to "ಸಂಕಷ್ಟಹರ ಚತುರ್ಥಿ",
+            NDLanguage.HI to "संकष्टी चतुर्थी"
+        ),
+
+        "hc_maasa_shivaratri" to mapOf(
+            NDLanguage.EN to "Maasa Shivaratri",
+            NDLanguage.TA to "மாத சிவராத்திரி",
+            NDLanguage.KA to "ಮಾಸ ಶಿವರಾತ್ರಿ",
+            NDLanguage.HI to "मास शिवरात्रि"
+        ),
+
+        "hc_bhogi" to mapOf(
+            NDLanguage.EN to "Bhogi",
+            NDLanguage.TA to "போகி",
+            NDLanguage.KA to "ಭೋಗಿ",
+            NDLanguage.HI to "भोगी"
+        ),
+
+        "hc_pongal" to mapOf(
+            NDLanguage.EN to "Pongal",
+            NDLanguage.TA to "பொங்கல்",
+            NDLanguage.KA to "ಸಂಕ್ರಾಂತಿ",
+            NDLanguage.HI to "मकर संक्रांति"
+        ),
+
+        "hc_maattu_pongal" to mapOf(
+            NDLanguage.EN to "Mattu Pongal",
+            NDLanguage.TA to "மாட்டுப் பொங்கல்",
+            NDLanguage.KA to "ಮಟ್ಟು ಪೊಂಗಲ್",
+            NDLanguage.HI to "मट्टू पोंगल"
+        ),
+
+        "hc_kaanum_pongal" to mapOf(
+            NDLanguage.EN to "Kaanum Pongal",
+            NDLanguage.TA to "காணும் பொங்கல்",
+            NDLanguage.KA to "ಕಾಣುಂ ಪೊಂಗಲ್",
+            NDLanguage.HI to "काणुम पोंगल"
+        ),
+
+        "hc_thai_amavasai" to mapOf(
+            NDLanguage.EN to "Thai Amavasai",
+            NDLanguage.TA to "தை அமாவாசை",
+            NDLanguage.KA to "ತೈ ಅಮಾವಾಸ್ಯೆ",
+            NDLanguage.HI to "थाई अमावस्या"
+        ),
+
+        "hc_thai_poosam" to mapOf(
+            NDLanguage.EN to "Thai Poosam",
+            NDLanguage.TA to "தைப்பூசம்",
+            NDLanguage.KA to "ತೈಪೂಸಂ",
+            NDLanguage.HI to "थाई पूसम"
+        ),
+
+        "hc_vasantha_panchami" to mapOf(
+            NDLanguage.EN to "Vasantha Panchami",
+            NDLanguage.TA to "வசந்த பஞ்சமி",
+            NDLanguage.KA to "ವಸಂತ ಪಂಚಮಿ",
+            NDLanguage.HI to "वसंत पंचमी"
+        ),
+
+        "hc_maasi_magam" to mapOf(
+            NDLanguage.EN to "Maasi Magam",
+            NDLanguage.TA to "மாசி மகம்",
+            NDLanguage.KA to "ಮಾಸಿ ಮಘಂ",
+            NDLanguage.HI to "मासी मघम"
+        ),
+
+        "hc_maha_shivaratri" to mapOf(
+            NDLanguage.EN to "Maha Shivaratri",
+            NDLanguage.TA to "மகா சிவராத்திரி",
+            NDLanguage.KA to "ಮಹಾ ಶಿವರಾತ್ರಿ",
+            NDLanguage.HI to "महाशिवरात्रि"
+        ),
+
+        "hc_karadayan_nonbu" to mapOf(
+            NDLanguage.EN to "Karadayan Nonbu",
+            NDLanguage.TA to "காரடையான் நோன்பு",
+            NDLanguage.KA to "ಕಾರಡೈಯಾನ್ ನೋಂಬು",
+            NDLanguage.HI to "करडैयान नोंबु"
+        ),
+
+        "hc_telugu_new_year" to mapOf(
+            NDLanguage.EN to "Telugu New Year",
+            NDLanguage.TA to "தெலுங்கு புத்தாண்டு",
+            NDLanguage.KA to "ತೆಲುಗು ಹೊಸ ವರ್ಷ",
+            NDLanguage.HI to "तेलुगु नववर्ष"
+        ),
+
+        "hc_sri_rama_navami" to mapOf(
+            NDLanguage.EN to "Sri Rama Navami",
+            NDLanguage.TA to "ஸ்ரீ ராம நவமி",
+            NDLanguage.KA to "ಶ್ರೀ ರಾಮನವಮಿ",
+            NDLanguage.HI to "श्री राम नवमी"
+        ),
+
+        "hc_panguni_uthiram" to mapOf(
+            NDLanguage.EN to "Panguni Uthiram",
+            NDLanguage.TA to "பங்குனி உத்திரம்",
+            NDLanguage.KA to "ಪಂಗುನಿ ಉತ್ತಿರಂ",
+            NDLanguage.HI to "पंगुनी उत्तिरम"
+        ),
+
+        "hc_tamil_new_year" to mapOf(
+            NDLanguage.EN to "Tamil New Year",
+            NDLanguage.TA to "தமிழ் புத்தாண்டு",
+            NDLanguage.KA to "ತಮಿಳು ಹೊಸ ವರ್ಷ",
+            NDLanguage.HI to "तमिल नववर्ष"
+        ),
+
+        "hc_akshaya_tritiya" to mapOf(
+            NDLanguage.EN to "Akshaya Tritiya",
+            NDLanguage.TA to "அட்சய திருதியை",
+            NDLanguage.KA to "ಅಕ್ಷಯ ತೃತೀಯ",
+            NDLanguage.HI to "अक्षय तृतीया"
+        ),
+
+        "hc_chitra_pournami" to mapOf(
+            NDLanguage.EN to "Chitra Pournami",
+            NDLanguage.TA to "சித்திரை பௌர்ணமி",
+            NDLanguage.KA to "ಚಿತ್ರ ಪೌರ್ಣಮಿ",
+            NDLanguage.HI to "चित्रा पूर्णिमा"
+        ),
+
+        "hc_vaigasi_visagam" to mapOf(
+            NDLanguage.EN to "Vaigasi Visagam",
+            NDLanguage.TA to "வைகாசி விசாகம்",
+            NDLanguage.KA to "ವೈಕಾಸಿ ವಿಶಾಖ",
+            NDLanguage.HI to "वैगासी विशाखम"
+        ),
+
+        "hc_aadi_perukku" to mapOf(
+            NDLanguage.EN to "Aadi Perukku",
+            NDLanguage.TA to "ஆடிப் பெருக்கு",
+            NDLanguage.KA to "ಆಡಿ ಪೆರುಕ್ಕು",
+            NDLanguage.HI to "आडी पेरुक्कु"
+        ),
+
+        "hc_aadi_amavasai" to mapOf(
+            NDLanguage.EN to "Aadi Amavasai",
+            NDLanguage.TA to "ஆடி அமாவாசை",
+            NDLanguage.KA to "ಆಡಿ ಅಮಾವಾಸ್ಯೆ",
+            NDLanguage.HI to "आडी अमावस्या"
+        ),
+
+        "hc_aadi_pooram" to mapOf(
+            NDLanguage.EN to "Aadi Pooram",
+            NDLanguage.TA to "ஆடிப்பூரம்",
+            NDLanguage.KA to "ಆಡಿ ಪೂರಂ",
+            NDLanguage.HI to "आडी पूरम"
+        ),
+
+        "hc_varalakshmi_viratham" to mapOf(
+            NDLanguage.EN to "Varalakshmi Viratham",
+            NDLanguage.TA to "வரலட்சுமி விரதம்",
+            NDLanguage.KA to "ವರಮಹಾಲಕ್ಷ್ಮಿ ವ್ರತ",
+            NDLanguage.HI to "वरलक्ष्मी व्रत"
+        ),
+
+        "hc_aavani_avittam" to mapOf(
+            NDLanguage.EN to "Aavani Avittam",
+            NDLanguage.TA to "ஆவணி அவிட்டம்",
+            NDLanguage.KA to "ಆವಣಿ ಅವಿಟ್ಟಂ",
+            NDLanguage.HI to "आवणी अविट्टम"
+        ),
+
+        "hc_gokulashtami" to mapOf(
+            NDLanguage.EN to "Gokulashtami",
+            NDLanguage.TA to "கோகுலாஷ்டமி",
+            NDLanguage.KA to "ಗೋಕುಲಾಷ್ಟಮಿ",
+            NDLanguage.HI to "गोकुलाष्टमी"
+        ),
+
+        "hc_ganesh_chaturthi" to mapOf(
+            NDLanguage.EN to "Ganesh Chaturthi",
+            NDLanguage.TA to "விநாயகர் சதுர்த்தி",
+            NDLanguage.KA to "ಗಣೇಶ ಚತುರ್ಥಿ",
+            NDLanguage.HI to "गणेश चतुर्थी"
+        ),
+        "hc_mahalaya_amavasai" to mapOf(
+            NDLanguage.EN to "Mahalaya Amavasai",
+            NDLanguage.TA to "மகாளய அமாவாசை",
+            NDLanguage.KA to "ಮಹಾಲಯ ಅಮಾವಾಸ್ಯೆ",
+            NDLanguage.HI to "महालया अमावस्या"
+        ),
+        "hc_navarathiri_aarambam" to mapOf(
+            NDLanguage.EN to "Navarathiri Begins",
+            NDLanguage.TA to "நவராத்திரி ஆரம்பம்",
+            NDLanguage.KA to "ನವರಾತ್ರಿ ಆರಂಭ",
+            NDLanguage.HI to "नवरात्रि आरंभ"
+        ),
+        "hc_saraswathi_poojai" to mapOf(
+            NDLanguage.EN to "Saraswathi Poojai",
+            NDLanguage.TA to "சரஸ்வதி பூஜை",
+            NDLanguage.KA to "ಸರಸ್ವತಿ ಪೂಜೆ",
+            NDLanguage.HI to "सरस्वती पूजा"
+        ),
+        "hc_vijaya_dasami" to mapOf(
+            NDLanguage.EN to "Vijaya Dasami",
+            NDLanguage.TA to "விஜயதசமி",
+            NDLanguage.KA to "ವಿಜಯದಶಮಿ",
+            NDLanguage.HI to "विजयादशमी"
+        ),
+        "hc_deepavali" to mapOf(
+            NDLanguage.EN to "Deepavali",
+            NDLanguage.TA to "தீபாவளி",
+            NDLanguage.KA to "ದೀಪಾವಳಿ",
+            NDLanguage.HI to "दीपावली"
+        ),
+        "hc_kandha_sashti_aarambam" to mapOf(
+            NDLanguage.EN to "Kandha Sashti Begins",
+            NDLanguage.TA to "கந்த சஷ்டி ஆரம்பம்",
+            NDLanguage.KA to "ಕಂದ ಷಷ್ಠಿ ಆರಂಭ",
+            NDLanguage.HI to "स्कंद षष्ठी आरंभ"
+        ),
+        "hc_kandha_sashti" to mapOf(
+            NDLanguage.EN to "Kandha Sashti",
+            NDLanguage.TA to "கந்த சஷ்டி",
+            NDLanguage.KA to "ಕಂದ ಷಷ್ಠಿ",
+            NDLanguage.HI to "स्कंद षष्ठी"
+        ),
+        "hc_karthigai_deepam" to mapOf(
+            NDLanguage.EN to "Karthigai Deepam",
+            NDLanguage.TA to "கார்த்திகை தீபம்",
+            NDLanguage.KA to "ಕಾರ್ತಿಕ ದೀಪ",
+            NDLanguage.HI to "कार्तिक दीपम"
+        ),
+        "hc_vaikunda_ekadasi" to mapOf(
+            NDLanguage.EN to "Vaikunta Ekadasi",
+            NDLanguage.TA to "வைகுண்ட ஏகாதசி",
+            NDLanguage.KA to "ವೈಕುಂಠ ಏಕಾದಶಿ",
+            NDLanguage.HI to "वैकुंठ एकादशी"
+        ),
+        "hc_koodaravalli" to mapOf(
+            NDLanguage.EN to "Koodaravalli",
+            NDLanguage.TA to "கூடாரவல்லி",
+            NDLanguage.KA to "ಕೂಡಾರವಲ್ಲಿ",
+            NDLanguage.HI to "कूडारवल्ली"
+        ),
+        "hc_aarudra_darshanam" to mapOf(
+            NDLanguage.EN to "Aarudra Darshanam",
+            NDLanguage.TA to "ஆருத்ரா தரிசனம்",
+            NDLanguage.KA to "ಆರ್ದ್ರಾ ದರ್ಶನ",
+            NDLanguage.HI to "आरुद्र दर्शन"
+        ),
+        "hc_tyagarajar_aradhanai" to mapOf(
+            NDLanguage.EN to "Tyagarajar Aradhanai",
+            NDLanguage.TA to "தியாகராஜர் ஆராதனை",
+            NDLanguage.KA to "ತ್ಯಾಗರಾಜ ಆರಾಧನೆ",
+            NDLanguage.HI to "त्यागराज आराधना"
+        ),
+        "hc_no_observances" to mapOf(
+            NDLanguage.EN to "None",
+            NDLanguage.TA to "இல்லை",
+            NDLanguage.KA to "ಇಲ್ಲ",
+            NDLanguage.HI to "कोई नहीं"
+        ),
+        "hc_todays_observances" to mapOf(
+            NDLanguage.EN to "Today's Observances",
+            NDLanguage.TA to "இன்றைய நிகழ்வுகள்",
+            NDLanguage.KA to "ಇಂದಿನ ವಿಶೇಷಗಳು",
+            NDLanguage.HI to "आज के विशेष पर्व"
+        ),
+        "morning_briefing" to mapOf(
+            NDLanguage.EN to "Morning Briefing",
+            NDLanguage.TA to "காலை சுருக்கம்",
+            NDLanguage.KA to "ಬೆಳಗಿನ ಸಾರಾಂಶ",
+            NDLanguage.HI to "प्रातः संक्षेप"
         )
     )
+
 
     /**
      * Formats the string based on key and language.
@@ -1613,4 +2362,103 @@ object LocaleManager {
             "Format Error: $template"
         }
     }
+
+    // to localise all locale changes, iam moving these from another file called
+    // localeother and putting them here.
+
+    fun getDayRelativeToEventDttm(
+        eventTime: LocalDateTime,
+        referenceDate: LocalDate,
+        currentLang: NDLanguage
+        ): String {
+
+        val tomorrow = referenceDate.plusDays(1)
+        val eventDate = eventTime.toLocalDate()
+
+        val key = when (eventDate) {
+            referenceDate -> "today"
+            tomorrow -> "tomorrow"
+            else -> if (eventDate.isAfter(referenceDate)) "later" else "past"
+        }
+
+        val evday = when (currentLang) {
+            NDLanguage.EN -> when (key) {
+                "today" -> "" // was ""Today" as its redundant i thought
+                "tomorrow" -> "Tomorrow"
+                "later" -> "Day after tomorrow"
+                "past" -> "Past"
+                else -> ""
+            }
+            NDLanguage.TA -> when (key) {
+//                "today" -> "" // was ""Today" as its redundant i thought "இன்று"
+                "today" -> "இன்று"
+                "tomorrow" -> "நாளை"
+                "later" -> "நாளை மறுநாள்"
+                "past" -> "கடந்த"
+                else -> ""
+            }
+            NDLanguage.KA -> when (key) {
+                "today" -> "" // was ""Today" as its redundant i thought "ಇಂದು"
+                "tomorrow" -> "ನಾಳೆ"
+                "later" -> "ನಾಳೆಯ ಮರುದಿನ"
+                "past" -> "ಕಳೆದದ್ದು"
+                else -> ""
+            }
+            NDLanguage.HI -> when (key) {
+                "today" -> "" // was ""Today" as its redundant i thought "आज"
+                "tomorrow" -> "कल"
+                "later" -> "परसों"
+                "past" -> "बीत चुका"
+                else -> ""
+            }
+        }
+
+        return evday
+    }
+
+    fun getTimeSlotLocalized(time: LocalDateTime, lang: NDLanguage): String {
+        val hour = time.hour  // 0-23
+
+        val slot = when {
+            hour < 12 -> "morning"
+            hour < 16 -> "afternoon"
+            hour < 19 -> "evening"
+            else -> "night"
+        }
+
+        return when (lang) {
+            NDLanguage.EN -> when (slot) {
+                "morning" -> "Morning"
+                "afternoon" -> "Afternoon"
+                "evening" -> "Evening"
+                "night" -> "Night"
+                else -> ""
+            }
+
+            NDLanguage.TA -> when (slot) {
+                "morning" -> "காலை"
+                "afternoon" -> "மதியம்"
+                "evening" -> "மாலை"
+                "night" -> "இரவு"
+                else -> ""
+            }
+
+            NDLanguage.KA -> when (slot) {
+                "morning" -> "ಬೆಳಿಗ್ಗೆ"
+                "afternoon" -> "ಮಧ್ಯಾಹ್ನ"
+                "evening" -> "ಸಂಜೆ"
+                "night" -> "ರಾತ್ರಿ"
+                else -> ""
+            }
+
+            NDLanguage.HI -> when (slot) {
+                "morning" -> "सुबह"          // Subah
+                "afternoon" -> "दोपहर"        // Dopahar
+                "evening" -> "शाम"           // Shaam
+                "night" -> "रात"            // Raat
+                else -> ""
+            }
+        }
+    }
+
 }

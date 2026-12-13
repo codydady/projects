@@ -57,7 +57,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.sd.nithyadharma.model.CustomerInfo
 import com.sd.nithyadharma.model.Order
-import com.sd.nithyadharma.model.PanchangaAttr.Rasi
+import com.sd.nithyadharma.model.HinduCalendarAttr.Rasi
 import com.sd.nithyadharma.model.Product
 import com.sd.nithyadharma.util.CommonFunctions
 import com.sd.nithyadharma.util.Constants.NITHYADHARMA_BUSINESS_NUMBER

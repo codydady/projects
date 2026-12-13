@@ -55,6 +55,7 @@ import com.sd.nithyadharma.util.SoundManager
 import com.sd.nithyadharma.util.TTSManager
 import kotlin.random.Random
 import androidx.compose.foundation.shape.RoundedCornerShape
+import com.sd.nithyadharma.util.FirebaseAppAnalytics
 
 private const val TAG = "CounterCard"
 
@@ -80,7 +81,7 @@ fun CounterCardContent(
 
     DisposableEffect(soundManager) {
         onDispose {
-            soundManager.release()
+//            soundManager.release()
         }
     }
 
@@ -100,8 +101,12 @@ fun CounterCardContent(
             TTSManager.speakNumber(incrementedCount)
         }
         if (incrementedCount == finalCount) {
-            TTSManager.speak("You have completed $incrementedCount")
-            Log.d(TAG, "Final count reached: $count")
+            TTSManager.speak("user  have completed $incrementedCount")
+//            Log.d(TAG, "Final count reached: $count")
+            FirebaseAppAnalytics.logCardLiked(
+                CardType.COUNTER.toString().lowercase(),
+                "chanted fully to $finalCount"
+            )
         }
     }
 
@@ -175,7 +180,6 @@ fun CounterCardContent(
         }
 
         Spacer(modifier = Modifier.weight(1f))
-//        Spacer(modifier = Modifier.width(20.dp))
 
         // -------------------------------------------------------------
         // 2. Integrated Bottom Section

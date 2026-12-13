@@ -2,15 +2,16 @@ package com.sd.nithyadharma.model
 
 import com.sd.nithyadharma.util.CommonFunctions
 import java.time.DayOfWeek
+import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
 
 // data classes
-object PanchangaAttr {
+object HinduCalendarAttr {
 
     // enums
 
-    enum class CalendarEvent {
+    enum class ObservanceEvent {
         // Monthly tithi observances
         EKADASI,
         SASHTI,
@@ -30,6 +31,7 @@ object PanchangaAttr {
         PONGAL,
         MAATTU_PONGAL,
         KAANUM_PONGAL,
+        HANUMATH_JAYANTHI,
         THAI_AMAVASAI,
         THAI_POOSAM,
         VASANTHA_PANCHAMI,
@@ -63,7 +65,7 @@ object PanchangaAttr {
         AARUDRA_DARSHANAM,
         TYAGARAJAR_ARADHANAI
     }
-    
+
     enum class Samvatsara {
         PRABHAVA,
         VIBHAVA,
@@ -161,6 +163,21 @@ object PanchangaAttr {
         PANGUNI
     }
 
+    enum class LunarMonth {
+        CHAITRA,
+        VAISHAKHA,
+        JYESHTHA,
+        ASHADHA,
+        SHRAVANA,
+        BHADRAPADA,
+        ASHVINA,
+        KARTIKA,
+        MARGASHIRSHA,
+        PAUSHA,
+        MAGHA,
+        PHALGUNA
+    }
+
     enum class Vaara {
         RAVI,
         SOMA,
@@ -219,21 +236,9 @@ object PanchangaAttr {
         SHAKUNI, CHATUSHPADA, NAGA, KIMSTHUGNA
     }
 
-    // this is the object holding the static panchangam for the day
-    data class StaticPanchangam(
-        val calcDttm: LocalDateTime = CommonFunctions.getCurrentTime(),
-        val sunrise: LocalDateTime? = null,
-        val sunset: LocalDateTime? = null,
-        val vaara: Vaara,
-        val rahuKalam: TimeRange? = null,
-        val yamaGandam: TimeRange? = null,
-        val gulikan: TimeRange? = null,
-        val nallaNeram: List<TimeWindow>? = null
-    )
-
     // this is the object holding the dynamic panchangam which changes every once a while
-    data class DynamicPanchangam(
-        val calcDttm: LocalDateTime = CommonFunctions.getCurrentTime(),
+    data class HinduCalendar(
+        val calcDttm: LocalDateTime = CommonFunctions.getCurrentDateTime(),
         val sunrise: LocalDateTime? = null,
         val sunset: LocalDateTime? = null,
         val tamilDay: Int? = null,
@@ -241,6 +246,7 @@ object PanchangaAttr {
         val ruthu: Ruthu? = null,
         val ayanam: Ayanam? = null,
         val maasam: TamilMonth? = null,
+        val lunarMaasam: LunarMonth? = null,
         val paksha: Paksha? = null,
         val vaara: Vaara? = null,
         val thithi: Thithi? = null,
@@ -253,9 +259,42 @@ object PanchangaAttr {
         val yogaEndTime: LocalDateTime? = null,
         val karana: Karana? = null,
         val karanaEndTime: LocalDateTime? = null,
-        val expiryDttm: LocalDateTime = CommonFunctions.getCurrentTime().plusMinutes(30),
+        val expiryDttm: LocalDateTime = CommonFunctions.getCurrentDateTime().plusMinutes(30),
         val muhurthaDay: Boolean? = false,
-        val score: Int = 0
+        val score: Int = 0,
+        val rahuKalam: TimeWindow? = null,   // next 4 are added to consolidate both sp & dp
+        val yamaGandam: TimeWindow? = null,
+        val gulikai: TimeWindow? = null,
+        val nallaNeram: List<TimeWindow>? = null,
+        var observances: List<ObservanceEvent> = emptyList()
+    )
+
+    data class PanchangamInterval(
+        val index: Int,
+        val start: LocalDateTime,
+        val end: LocalDateTime
+    )
+
+    data class ObservanceAstronomy(
+        val calculationTime: LocalDateTime,
+        val tithiIntervals: List<PanchangamInterval>,
+        val nakshatraIntervals: List<PanchangamInterval>,
+        val sunrise: LocalDateTime?,
+        val sunset: LocalDateTime?,
+        val moonrise: LocalDateTime?
+    )
+
+    data class DetailedCalendarDay(
+        val date: LocalDate,
+        val hinduCalendar: HinduCalendar,
+        val observance: ObservanceAstronomy
+    )
+
+    data class ObservanceMatch(
+        val event: ObservanceEvent,
+        val date: LocalDate,
+        val matchedAt: LocalDateTime,
+        val tithiIndex: Int
     )
 
     // functions
@@ -330,6 +369,17 @@ object PanchangaAttr {
             NDLanguage.HI -> tamilMonthHi[month]!!
         }
 
+    fun lunarMaasamName(
+        month: LunarMonth,
+        lang: NDLanguage
+    ): String =
+        when (lang) {
+            NDLanguage.EN -> lunarMonthEn[month]!!
+            NDLanguage.TA -> lunarMonthTa[month]!!
+            NDLanguage.KA -> lunarMonthKa[month]!!
+            NDLanguage.HI -> lunarMonthHi[month]!!
+        }
+
     fun pakshaName(p: Paksha, lang: NDLanguage): String =
         when (lang) {
             NDLanguage.EN -> pakshaEn[p]!!
@@ -351,7 +401,7 @@ object PanchangaAttr {
         return values[(ordinal + 1) % values.size]
     }
 
-    fun tithiName(t: Thithi, lang: NDLanguage): String =
+    fun thithiName(t: Thithi, lang: NDLanguage): String =
         when (lang) {
             NDLanguage.EN -> thithiEn[t]!!
             NDLanguage.TA -> thithiTa[t]!!
@@ -359,9 +409,18 @@ object PanchangaAttr {
             NDLanguage.HI -> thithiHi[t]!!
         }
 
-    fun Thithi.next(): Thithi {
-        val values = Thithi.entries
-        return values[(ordinal + 1) % values.size]
+    fun Thithi.next(paksha: Paksha? = null): Thithi {
+        return when (this) {
+            Thithi.CHATURDASHI -> when (paksha) {
+                Paksha.SHUKLA -> Thithi.PURNIMA
+                Paksha.KRISHNA -> Thithi.AMAVASYA
+                null -> Thithi.PURNIMA // Preserve existing behaviour
+            }
+
+            Thithi.PURNIMA, Thithi.AMAVASYA -> Thithi.PRATHAMA
+
+            else -> Thithi.entries[(ordinal + 1) % Thithi.entries.size]
+        }
     }
 
     fun yogaName(y: Yoga, lang: NDLanguage): String =
@@ -380,7 +439,218 @@ object PanchangaAttr {
             NDLanguage.HI -> karanaHi[k]!!
         }
 
+    fun observanceName(
+        event: ObservanceEvent,
+        lang: NDLanguage
+    ): String =
+        when (lang) {
+            NDLanguage.EN -> observanceEn[event] ?: event.name
+            NDLanguage.TA -> observanceTa[event] ?: event.name
+            NDLanguage.KA -> observanceKa[event] ?: observanceEn[event] ?: event.name
+            NDLanguage.HI -> observanceHi[event] ?: observanceEn[event] ?: event.name
+        }
+
     /* ---------------- DATA ---------------- */
+
+    private val observanceEn = mapOf(
+        ObservanceEvent.EKADASI to "Ekadasi",
+        ObservanceEvent.SASHTI to "Sashti",
+        ObservanceEvent.ASHTAMI to "Ashtami",
+        ObservanceEvent.THEIPIRAI_ASHTAMI to "Theipirai Ashtami",
+        ObservanceEvent.PRADOSHAM to "Pradosham",
+        ObservanceEvent.POUNAMI to "Pournami",
+        ObservanceEvent.AMAVASAI to "Amavasai",
+        ObservanceEvent.KRITHIGAI to "Krithigai",
+        ObservanceEvent.SANKATAHARA_CHATURTHI to "Sankatahara Chaturthi",
+        ObservanceEvent.MAASA_SHIVARATRI to "Maasa Shivaratri",
+        ObservanceEvent.BHOGI to "Bhogi",
+        ObservanceEvent.PONGAL to "Pongal",
+        ObservanceEvent.MAATTU_PONGAL to "Mattu Pongal",
+        ObservanceEvent.KAANUM_PONGAL to "Kaanum Pongal",
+        ObservanceEvent.THAI_AMAVASAI to "Thai Amavasai",
+        ObservanceEvent.HANUMATH_JAYANTHI to "Hanumath Jayanthi",
+        ObservanceEvent.THAI_POOSAM to "Thai Poosam",
+        ObservanceEvent.VASANTHA_PANCHAMI to "Vasantha Panchami",
+        ObservanceEvent.MAASI_MAGAM to "Maasi Magam",
+        ObservanceEvent.MAHA_SHIVARATRI to "Maha Shivaratri",
+        ObservanceEvent.KARADAYAN_NONBU to "Karadaiyan Nonbu",
+        ObservanceEvent.TELUGU_NEW_YEAR to "Telugu New Year",
+        ObservanceEvent.SRI_RAMA_NAVAMI to "Sri Rama Navami",
+        ObservanceEvent.PANGUNI_UTHIRAM to "Panguni Uthiram",
+        ObservanceEvent.TAMIL_NEW_YEAR to "Tamil New Year",
+        ObservanceEvent.AKSHAYA_TRITIYA to "Akshaya Tritiya",
+        ObservanceEvent.CHITRA_POURNAMI to "Chitra Pournami",
+        ObservanceEvent.VAIGASI_VISAGAM to "Vaigasi Visagam",
+        ObservanceEvent.AADI_PERUKKU to "Aadi Perukku",
+        ObservanceEvent.AADI_AMAVASAI to "Aadi Amavasai",
+        ObservanceEvent.AADI_POORAM to "Aadi Pooram",
+        ObservanceEvent.VARALAKSHMI_VIRATHAM to "Varalakshmi Vratham",
+        ObservanceEvent.AAVANI_AVITTAM to "Aavani Avittam",
+        ObservanceEvent.GOKULASHTAMI to "Gokulashtami",
+        ObservanceEvent.GANESH_CHATURTHI to "Ganesh Chaturthi",
+        ObservanceEvent.MAHALAYA_AMAVASAI to "Mahalaya Amavasai",
+        ObservanceEvent.NAVARATHIRI_AARAMBAM to "Navaratri Begins",
+        ObservanceEvent.SARASWATHI_POOJAI to "Saraswathi Poojai",
+        ObservanceEvent.VIJAYA_DASAMI to "Vijaya Dasami",
+        ObservanceEvent.DEEPAVALI to "Deepavali",
+        ObservanceEvent.KANDHA_SASHTI_AARAMBAM to "Kandha Sashti Begins",
+        ObservanceEvent.KANDHA_SASHTI to "Kandha Sashti",
+        ObservanceEvent.KARTHIGAI_DEEPAM to "Karthigai Deepam",
+        ObservanceEvent.VAIKUNDA_EKADASI to "Vaikunda Ekadasi",
+        ObservanceEvent.KOODARAVALLI to "Koodaravalli",
+        ObservanceEvent.AARUDRA_DARSHANAM to "Aarudra Darshanam",
+        ObservanceEvent.TYAGARAJAR_ARADHANAI to "Tyagaraja Aradhana"
+    )
+
+    private val observanceTa = mapOf(
+        ObservanceEvent.EKADASI to "ஏகாதசி",
+        ObservanceEvent.SASHTI to "சஷ்டி",
+        ObservanceEvent.ASHTAMI to "அஷ்டமி",
+        ObservanceEvent.THEIPIRAI_ASHTAMI to "தேய்பிறை அஷ்டமி",
+        ObservanceEvent.PRADOSHAM to "பிரதோஷம்",
+        ObservanceEvent.POUNAMI to "பௌர்ணமி",
+        ObservanceEvent.AMAVASAI to "அமாவாசை",
+        ObservanceEvent.KRITHIGAI to "கிருத்திகை",
+        ObservanceEvent.SANKATAHARA_CHATURTHI to "சங்கடஹர சதுர்த்தி",
+        ObservanceEvent.MAASA_SHIVARATRI to "மாத சிவராத்திரி",
+        ObservanceEvent.BHOGI to "போகி",
+        ObservanceEvent.PONGAL to "தைப்பொங்கல்",
+        ObservanceEvent.MAATTU_PONGAL to "மாட்டுப் பொங்கல்",
+        ObservanceEvent.KAANUM_PONGAL to "காணும் பொங்கல்",
+        ObservanceEvent.THAI_AMAVASAI to "தை அமாவாசை",
+        ObservanceEvent.HANUMATH_JAYANTHI to "ஹனுமத் ஜெயந்தி",
+        ObservanceEvent.THAI_POOSAM to "தைப்பூசம்",
+        ObservanceEvent.VASANTHA_PANCHAMI to "வசந்த பஞ்சமி",
+        ObservanceEvent.MAASI_MAGAM to "மாசி மகம்",
+        ObservanceEvent.MAHA_SHIVARATRI to "மகா சிவராத்திரி",
+        ObservanceEvent.KARADAYAN_NONBU to "காரடையான் நோன்பு",
+        ObservanceEvent.TELUGU_NEW_YEAR to "தெலுங்கு வருடப் பிறப்பு",
+        ObservanceEvent.SRI_RAMA_NAVAMI to "ஸ்ரீ ராம நவமி",
+        ObservanceEvent.PANGUNI_UTHIRAM to "பங்குனி உத்திரம்",
+        ObservanceEvent.TAMIL_NEW_YEAR to "தமிழ் புத்தாண்டு",
+        ObservanceEvent.AKSHAYA_TRITIYA to "அட்சய திருதியை",
+        ObservanceEvent.CHITRA_POURNAMI to "சித்திரை பௌர்ணமி",
+        ObservanceEvent.VAIGASI_VISAGAM to "வைகாசி விசாகம்",
+        ObservanceEvent.AADI_PERUKKU to "ஆடிப்பெருக்கு",
+        ObservanceEvent.AADI_AMAVASAI to "ஆடி அமாவாசை",
+        ObservanceEvent.AADI_POORAM to "ஆடிப்பூரம்",
+        ObservanceEvent.VARALAKSHMI_VIRATHAM to "வரலட்சுமி விரதம்",
+        ObservanceEvent.AAVANI_AVITTAM to "ஆவணி அவிட்டம்",
+        ObservanceEvent.GOKULASHTAMI to "கோகுலாஷ்டமி",
+        ObservanceEvent.GANESH_CHATURTHI to "விநாயகர் சதுர்த்தி",
+        ObservanceEvent.MAHALAYA_AMAVASAI to "மகாளய அமாவாசை",
+        ObservanceEvent.NAVARATHIRI_AARAMBAM to "நவராத்திரி ஆரம்பம்",
+        ObservanceEvent.SARASWATHI_POOJAI to "சரஸ்வதி பூஜை",
+        ObservanceEvent.VIJAYA_DASAMI to "விஜயதசமி",
+        ObservanceEvent.DEEPAVALI to "தீபாவளி",
+        ObservanceEvent.KANDHA_SASHTI_AARAMBAM to "கந்த சஷ்டி ஆரம்பம்",
+        ObservanceEvent.KANDHA_SASHTI to "கந்த சஷ்டி",
+        ObservanceEvent.KARTHIGAI_DEEPAM to "கார்த்திகை தீபம்",
+        ObservanceEvent.VAIKUNDA_EKADASI to "வைகுண்ட ஏகாதசி",
+        ObservanceEvent.KOODARAVALLI to "கூடாரவல்லி",
+        ObservanceEvent.AARUDRA_DARSHANAM to "ஆருத்ரா தரிசனம்",
+        ObservanceEvent.TYAGARAJAR_ARADHANAI to "தியாகராஜர் ஆராதனை"
+    )
+
+    private val observanceKa = mapOf(
+        ObservanceEvent.EKADASI to "ಏಕಾದಶಿ",
+        ObservanceEvent.SASHTI to "ಷಷ್ಠಿ",
+        ObservanceEvent.ASHTAMI to "ಅಷ್ಟಮಿ",
+        ObservanceEvent.THEIPIRAI_ASHTAMI to "ಕೃಷ್ಣ ಪಕ್ಷ ಅಷ್ಟಮಿ",
+        ObservanceEvent.PRADOSHAM to "ಪ್ರದೋಷ",
+        ObservanceEvent.POUNAMI to "ಪೌರ್ಣಮಿ",
+        ObservanceEvent.AMAVASAI to "ಅಮಾವಾಸ್ಯೆ",
+        ObservanceEvent.KRITHIGAI to "ಕೃತ್ತಿಕಾ",
+        ObservanceEvent.SANKATAHARA_CHATURTHI to "ಸಂಕಟಹರ ಚತುರ್ಥಿ",
+        ObservanceEvent.MAASA_SHIVARATRI to "ಮಾಸ ಶಿವರಾತ್ರಿ",
+        ObservanceEvent.BHOGI to "ಭೋಗಿ",
+        ObservanceEvent.PONGAL to "ಸಂಕ್ರಾಂತಿ",
+        ObservanceEvent.MAATTU_PONGAL to "ಮಾಟ್ಟು ಪೊಂಗಲ್",
+        ObservanceEvent.KAANUM_PONGAL to "ಕಾಣುಂ ಪೊಂಗಲ್",
+        ObservanceEvent.THAI_AMAVASAI to "ತೈ ಅಮಾವಾಸ್ಯೆ",
+        ObservanceEvent.HANUMATH_JAYANTHI to "ಹನುಮತ್ ಜಯಂತಿ",
+        ObservanceEvent.THAI_POOSAM to "ತೈ ಪೂಸಂ",
+        ObservanceEvent.VASANTHA_PANCHAMI to "ವಸಂತ ಪಂಚಮಿ",
+        ObservanceEvent.MAASI_MAGAM to "ಮಾಸಿ ಮಘಂ",
+        ObservanceEvent.MAHA_SHIVARATRI to "ಮಹಾ ಶಿವರಾತ್ರಿ",
+        ObservanceEvent.KARADAYAN_NONBU to "ಕರಡೈಯಾನ್ ನೋಂಬು",
+        ObservanceEvent.TELUGU_NEW_YEAR to "ತೆಲುಗು ಹೊಸ ವರ್ಷ",
+        ObservanceEvent.SRI_RAMA_NAVAMI to "ಶ್ರೀ ರಾಮ ನವಮಿ",
+        ObservanceEvent.PANGUNI_UTHIRAM to "ಪಂಗುನಿ ಉತ್ತರಂ",
+        ObservanceEvent.TAMIL_NEW_YEAR to "ತಮಿಳು ಹೊಸ ವರ್ಷ",
+        ObservanceEvent.AKSHAYA_TRITIYA to "ಅಕ್ಷಯ ತೃತೀಯ",
+        ObservanceEvent.CHITRA_POURNAMI to "ಚಿತ್ರಾ ಪೌರ್ಣಮಿ",
+        ObservanceEvent.VAIGASI_VISAGAM to "ವೈಕಾಶಿ ವಿಶಾಖಂ",
+        ObservanceEvent.AADI_PERUKKU to "ಆಡಿ ಪೆರುಕ್ಕು",
+        ObservanceEvent.AADI_AMAVASAI to "ಆಡಿ ಅಮಾವಾಸ್ಯೆ",
+        ObservanceEvent.AADI_POORAM to "ಆಡಿ ಪೂರಂ",
+        ObservanceEvent.VARALAKSHMI_VIRATHAM to "ವರಮಹಾಲಕ್ಷ್ಮೀ ವ್ರತ",
+        ObservanceEvent.AAVANI_AVITTAM to "ಆವಣಿ ಅವಿಟ್ಟಂ",
+        ObservanceEvent.GOKULASHTAMI to "ಗೋಕುಲಾಷ್ಟಮಿ",
+        ObservanceEvent.GANESH_CHATURTHI to "ಗಣೇಶ ಚತುರ್ಥಿ",
+        ObservanceEvent.MAHALAYA_AMAVASAI to "ಮಹಾಲಯ ಅಮಾವಾಸ್ಯೆ",
+        ObservanceEvent.NAVARATHIRI_AARAMBAM to "ನವರಾತ್ರಿ ಆರಂಭ",
+        ObservanceEvent.SARASWATHI_POOJAI to "ಸರಸ್ವತಿ ಪೂಜೆ",
+        ObservanceEvent.VIJAYA_DASAMI to "ವಿಜಯದಶಮಿ",
+        ObservanceEvent.DEEPAVALI to "ದೀಪಾವಳಿ",
+        ObservanceEvent.KANDHA_SASHTI_AARAMBAM to "ಸ್ಕಂದ ಷಷ್ಠಿ ಆರಂಭ",
+        ObservanceEvent.KANDHA_SASHTI to "ಸ್ಕಂದ ಷಷ್ಠಿ",
+        ObservanceEvent.KARTHIGAI_DEEPAM to "ಕಾರ್ತಿಕ ದೀಪೋತ್ಸವ",
+        ObservanceEvent.VAIKUNDA_EKADASI to "ವೈಕುಂಠ ಏಕಾದಶಿ",
+        ObservanceEvent.KOODARAVALLI to "ಕೂಡಾರವಳ್ಳಿ",
+        ObservanceEvent.AARUDRA_DARSHANAM to "ಆರ್ದ್ರಾ ದರ್ಶನ",
+        ObservanceEvent.TYAGARAJAR_ARADHANAI to "ತ್ಯಾಗರಾಜ ಆರಾಧನೆ"
+    )
+
+    private val observanceHi = mapOf(
+        ObservanceEvent.EKADASI to "एकादशी",
+        ObservanceEvent.SASHTI to "षष्ठी",
+        ObservanceEvent.ASHTAMI to "अष्टमी",
+        ObservanceEvent.THEIPIRAI_ASHTAMI to "कृष्ण पक्ष अष्टमी",
+        ObservanceEvent.PRADOSHAM to "प्रदोष",
+        ObservanceEvent.POUNAMI to "पूर्णिमा",
+        ObservanceEvent.AMAVASAI to "अमावस्या",
+        ObservanceEvent.KRITHIGAI to "कृत्तिका",
+        ObservanceEvent.SANKATAHARA_CHATURTHI to "संकटहर चतुर्थी",
+        ObservanceEvent.MAASA_SHIVARATRI to "मासिक शिवरात्रि",
+        ObservanceEvent.BHOGI to "भोगी",
+        ObservanceEvent.PONGAL to "पोंगल",
+        ObservanceEvent.MAATTU_PONGAL to "मट्टू पोंगल",
+        ObservanceEvent.KAANUM_PONGAL to "काणुम पोंगल",
+        ObservanceEvent.THAI_AMAVASAI to "थाई अमावस्या",
+        ObservanceEvent.HANUMATH_JAYANTHI to "हनुमत् जयंती",
+        ObservanceEvent.THAI_POOSAM to "थाई पूसम",
+        ObservanceEvent.VASANTHA_PANCHAMI to "वसंत पंचमी",
+        ObservanceEvent.MAASI_MAGAM to "मासी मघम",
+        ObservanceEvent.MAHA_SHIVARATRI to "महाशिवरात्रि",
+        ObservanceEvent.KARADAYAN_NONBU to "करडैयान नोंबु",
+        ObservanceEvent.TELUGU_NEW_YEAR to "तेलुगु नववर्ष",
+        ObservanceEvent.SRI_RAMA_NAVAMI to "श्री राम नवमी",
+        ObservanceEvent.PANGUNI_UTHIRAM to "पंगुनी उत्तिरम",
+        ObservanceEvent.TAMIL_NEW_YEAR to "तमिल नववर्ष",
+        ObservanceEvent.AKSHAYA_TRITIYA to "अक्षय तृतीया",
+        ObservanceEvent.CHITRA_POURNAMI to "चित्रा पूर्णिमा",
+        ObservanceEvent.VAIGASI_VISAGAM to "वैगासी विशाखम",
+        ObservanceEvent.AADI_PERUKKU to "आदि पेरुक्कु",
+        ObservanceEvent.AADI_AMAVASAI to "आदि अमावस्या",
+        ObservanceEvent.AADI_POORAM to "आदि पूरम",
+        ObservanceEvent.VARALAKSHMI_VIRATHAM to "वरलक्ष्मी व्रत",
+        ObservanceEvent.AAVANI_AVITTAM to "आवणी अविट्टम",
+        ObservanceEvent.GOKULASHTAMI to "गोकुलाष्टमी",
+        ObservanceEvent.GANESH_CHATURTHI to "गणेश चतुर्थी",
+        ObservanceEvent.MAHALAYA_AMAVASAI to "महालया अमावस्या",
+        ObservanceEvent.NAVARATHIRI_AARAMBAM to "नवरात्रि प्रारंभ",
+        ObservanceEvent.SARASWATHI_POOJAI to "सरस्वती पूजा",
+        ObservanceEvent.VIJAYA_DASAMI to "विजयादशमी",
+        ObservanceEvent.DEEPAVALI to "दीपावली",
+        ObservanceEvent.KANDHA_SASHTI_AARAMBAM to "स्कंद षष्ठी प्रारंभ",
+        ObservanceEvent.KANDHA_SASHTI to "स्कंद षष्ठी",
+        ObservanceEvent.KARTHIGAI_DEEPAM to "कार्तिक दीपम",
+        ObservanceEvent.VAIKUNDA_EKADASI to "वैकुंठ एकादशी",
+        ObservanceEvent.KOODARAVALLI to "कूड़ारवल्ली",
+        ObservanceEvent.AARUDRA_DARSHANAM to "आर्द्रा दर्शन",
+        ObservanceEvent.TYAGARAJAR_ARADHANAI to "त्यागराज आराधना"
+    )
 
     private val samvatsaraEn = mapOf(
         Samvatsara.PRABHAVA to "Prabhava",
@@ -748,6 +1018,66 @@ object PanchangaAttr {
         TamilMonth.THAI to "पौष",              // Pausha
         TamilMonth.MAASI to "माघ",             // Magha
         TamilMonth.PANGUNI to "फाल्गुन"        // Phalguna
+    )
+
+    private val lunarMonthEn = mapOf(
+        LunarMonth.CHAITRA to "Chaitra",
+        LunarMonth.VAISHAKHA to "Vaishakha",
+        LunarMonth.JYESHTHA to "Jyeshtha",
+        LunarMonth.ASHADHA to "Ashadha",
+        LunarMonth.SHRAVANA to "Shravana",
+        LunarMonth.BHADRAPADA to "Bhadrapada",
+        LunarMonth.ASHVINA to "Ashvina",
+        LunarMonth.KARTIKA to "Kartika",
+        LunarMonth.MARGASHIRSHA to "Margashirsha",
+        LunarMonth.PAUSHA to "Pausha",
+        LunarMonth.MAGHA to "Magha",
+        LunarMonth.PHALGUNA to "Phalguna"
+    )
+
+    private val lunarMonthTa = mapOf(
+        LunarMonth.CHAITRA to "சித்திரை",
+        LunarMonth.VAISHAKHA to "வைகாசி",
+        LunarMonth.JYESHTHA to "ஆனி",
+        LunarMonth.ASHADHA to "ஆடி",
+        LunarMonth.SHRAVANA to "ஆவணி",
+        LunarMonth.BHADRAPADA to "புரட்டாசி",
+        LunarMonth.ASHVINA to "ஐப்பசி",
+        LunarMonth.KARTIKA to "கார்த்திகை",
+        LunarMonth.MARGASHIRSHA to "மார்கழி",
+        LunarMonth.PAUSHA to "தை",
+        LunarMonth.MAGHA to "மாசி",
+        LunarMonth.PHALGUNA to "பங்குனி"
+    )
+
+    private val lunarMonthKa = mapOf(
+        LunarMonth.CHAITRA to "ಚೈತ್ರ",
+        LunarMonth.VAISHAKHA to "ವೈಶಾಖ",
+        LunarMonth.JYESHTHA to "ಜ್ಯೇಷ್ಠ",
+        LunarMonth.ASHADHA to "ಆಷಾಢ",
+        LunarMonth.SHRAVANA to "ಶ್ರಾವಣ",
+        LunarMonth.BHADRAPADA to "ಭಾದ್ರಪದ",
+        LunarMonth.ASHVINA to "ಆಶ್ವಯುಜ",
+        LunarMonth.KARTIKA to "ಕಾರ್ತಿಕ",
+        LunarMonth.MARGASHIRSHA to "ಮಾರ್ಗಶಿರ",
+        LunarMonth.PAUSHA to "ಪುಷ್ಯ",
+        LunarMonth.MAGHA to "ಮಾಘ",
+        LunarMonth.PHALGUNA to "ಫಾಲ್ಗುಣ"
+    )
+
+    private val lunarMonthHi = mapOf(
+        LunarMonth.CHAITRA to "चैत्र",
+        LunarMonth.VAISHAKHA to "वैशाख",
+        LunarMonth.JYESHTHA to "ज्येष्ठ",
+        LunarMonth.ASHADHA to "आषाढ़",
+        LunarMonth.SHRAVANA to "श्रावण",
+        LunarMonth.BHADRAPADA to "भाद्रपद",
+        LunarMonth.ASHVINA to "आश्विन",
+        LunarMonth.KARTIKA to "कार्तिक",
+        LunarMonth.MARGASHIRSHA to "मार्गशीर्ष",
+        LunarMonth.PAUSHA to "पौष",
+        LunarMonth.MAGHA to "माघ",
+        LunarMonth.PHALGUNA to "फाल्गुन"
     )
 
     private val pakshaEn = mapOf(
@@ -1243,76 +1573,64 @@ object PanchangaAttr {
     )
 
     // Standard 90-minute intervals starting from 06:00
-    val StaticRahuKalamMap = mapOf(
-        DayOfWeek.MONDAY    to (LocalTime.of(7, 30)..LocalTime.of(9, 0)),
-        DayOfWeek.TUESDAY   to (LocalTime.of(15, 0)..LocalTime.of(16, 30)),
-        DayOfWeek.WEDNESDAY to (LocalTime.of(12, 0)..LocalTime.of(13, 30)),
-        DayOfWeek.THURSDAY  to (LocalTime.of(13, 30)..LocalTime.of(15, 0)),
-        DayOfWeek.FRIDAY    to (LocalTime.of(10, 30)..LocalTime.of(12, 0)),
-        DayOfWeek.SATURDAY  to (LocalTime.of(9, 0)..LocalTime.of(10, 30)),
-        DayOfWeek.SUNDAY    to (LocalTime.of(16, 30)..LocalTime.of(18, 0))
+    val StaticRahuKalamMap: Map<DayOfWeek, TimeWindow> = mapOf(
+        DayOfWeek.MONDAY    to TimeWindow(LocalTime.of(7, 30), LocalTime.of(9, 0)),
+        DayOfWeek.TUESDAY   to TimeWindow(LocalTime.of(15, 0), LocalTime.of(16, 30)),
+        DayOfWeek.WEDNESDAY to TimeWindow(LocalTime.of(12, 0), LocalTime.of(13, 30)),
+        DayOfWeek.THURSDAY  to TimeWindow(LocalTime.of(13, 30), LocalTime.of(15, 0)),
+        DayOfWeek.FRIDAY    to TimeWindow(LocalTime.of(10, 30), LocalTime.of(12, 0)),
+        DayOfWeek.SATURDAY  to TimeWindow(LocalTime.of(9, 0), LocalTime.of(10, 30)),
+        DayOfWeek.SUNDAY    to TimeWindow(LocalTime.of(16, 30), LocalTime.of(18, 0))
     )
 
-    val StaticYamaGandamMap = mapOf(
-        DayOfWeek.MONDAY    to (LocalTime.of(10, 30)..LocalTime.of(12, 0)),
-        DayOfWeek.TUESDAY   to (LocalTime.of(9, 0)..LocalTime.of(10, 30)),
-        DayOfWeek.WEDNESDAY to (LocalTime.of(7, 30)..LocalTime.of(9, 0)),
-        DayOfWeek.THURSDAY  to (LocalTime.of(6, 0)..LocalTime.of(7, 30)),
-        DayOfWeek.FRIDAY    to (LocalTime.of(15, 0)..LocalTime.of(16, 30)),
-        DayOfWeek.SATURDAY  to (LocalTime.of(13, 30)..LocalTime.of(15, 0)),
-        DayOfWeek.SUNDAY    to (LocalTime.of(12, 0)..LocalTime.of(13, 30))
+    val StaticYamaGandamMap: Map<DayOfWeek, TimeWindow> = mapOf(
+        DayOfWeek.MONDAY    to TimeWindow(LocalTime.of(10, 30), LocalTime.of(12, 0)),
+        DayOfWeek.TUESDAY   to TimeWindow(LocalTime.of(9, 0), LocalTime.of(10, 30)),
+        DayOfWeek.WEDNESDAY to TimeWindow(LocalTime.of(7, 30), LocalTime.of(9, 0)),
+        DayOfWeek.THURSDAY  to TimeWindow(LocalTime.of(6, 0), LocalTime.of(7, 30)),
+        DayOfWeek.FRIDAY    to TimeWindow(LocalTime.of(15, 0), LocalTime.of(16, 30)),
+        DayOfWeek.SATURDAY  to TimeWindow(LocalTime.of(13, 30), LocalTime.of(15, 0)),
+        DayOfWeek.SUNDAY    to TimeWindow(LocalTime.of(12, 0), LocalTime.of(13, 30))
     )
 
-    val StaticGulikaiKalamMap = mapOf(
-        DayOfWeek.MONDAY    to (LocalTime.of(13, 30)..LocalTime.of(15, 0)),
-        DayOfWeek.TUESDAY   to (LocalTime.of(12, 0)..LocalTime.of(13, 30)),
-        DayOfWeek.WEDNESDAY to (LocalTime.of(10, 30)..LocalTime.of(12, 0)),
-        DayOfWeek.THURSDAY  to (LocalTime.of(9, 0)..LocalTime.of(10, 30)),
-        DayOfWeek.FRIDAY    to (LocalTime.of(7, 30)..LocalTime.of(9, 0)),
-        DayOfWeek.SATURDAY  to (LocalTime.of(6, 0)..LocalTime.of(7, 30)),
-        DayOfWeek.SUNDAY    to (LocalTime.of(15, 0)..LocalTime.of(16, 30))
+    val StaticGulikaiKalamMap: Map<DayOfWeek, TimeWindow> = mapOf(
+        DayOfWeek.MONDAY    to TimeWindow(LocalTime.of(13, 30), LocalTime.of(15, 0)),
+        DayOfWeek.TUESDAY   to TimeWindow(LocalTime.of(12, 0), LocalTime.of(13, 30)),
+        DayOfWeek.WEDNESDAY to TimeWindow(LocalTime.of(10, 30), LocalTime.of(12, 0)),
+        DayOfWeek.THURSDAY  to TimeWindow(LocalTime.of(9, 0), LocalTime.of(10, 30)),
+        DayOfWeek.FRIDAY    to TimeWindow(LocalTime.of(7, 30), LocalTime.of(9, 0)),
+        DayOfWeek.SATURDAY  to TimeWindow(LocalTime.of(6, 0), LocalTime.of(7, 30)),
+        DayOfWeek.SUNDAY    to TimeWindow(LocalTime.of(15, 0), LocalTime.of(16, 30))
     )
 
-    private val rahuSegmentMap = mapOf(
-        DayOfWeek.SUNDAY to 8,
-        DayOfWeek.MONDAY to 2,
-        DayOfWeek.TUESDAY to 7,
-        DayOfWeek.WEDNESDAY to 5,
-        DayOfWeek.THURSDAY to 6,
-        DayOfWeek.FRIDAY to 4,
-        DayOfWeek.SATURDAY to 3
+    val StaticGowriNallaNeramMap = mapOf(
+        DayOfWeek.SUNDAY to listOf(
+            TimeWindow(LocalTime.of(10, 30), LocalTime.of(11, 30)),
+            TimeWindow(LocalTime.of(13, 30), LocalTime.of(14, 30))
+        ),
+        DayOfWeek.MONDAY to listOf(
+            TimeWindow(LocalTime.of(9, 0), LocalTime.of(10, 0)),
+            TimeWindow(LocalTime.of(19, 30), LocalTime.of(20, 30))
+        ),
+        DayOfWeek.TUESDAY to listOf(
+            TimeWindow(LocalTime.of(13, 30), LocalTime.of(14, 30)),
+            TimeWindow(LocalTime.of(19, 30), LocalTime.of(20, 30))
+        ),
+        DayOfWeek.WEDNESDAY to listOf(
+            TimeWindow(LocalTime.of(10, 30), LocalTime.of(11, 30)),
+            TimeWindow(LocalTime.of(18, 30), LocalTime.of(19, 30))
+        ),
+        DayOfWeek.THURSDAY to listOf(
+            TimeWindow(LocalTime.of(12, 15), LocalTime.of(13, 15)),
+            TimeWindow(LocalTime.of(18, 30), LocalTime.of(19, 30))
+        ),
+        DayOfWeek.FRIDAY to listOf(
+            TimeWindow(LocalTime.of(12, 15), LocalTime.of(13, 15)),
+            TimeWindow(LocalTime.of(18, 30), LocalTime.of(19, 30))
+        ),
+        DayOfWeek.SATURDAY to listOf(
+            TimeWindow(LocalTime.of(10, 30), LocalTime.of(11, 30)),
+            TimeWindow(LocalTime.of(19, 30), LocalTime.of(20, 30))
+        )
     )
-
-    fun getRahukalamSegment(dayOfWeek: DayOfWeek): Int {
-        return rahuSegmentMap[dayOfWeek] ?: 1
-    }
-
-    private val yamaSegmentMap = mapOf(
-        DayOfWeek.SUNDAY to 5,
-        DayOfWeek.MONDAY to 4,
-        DayOfWeek.TUESDAY to 3,
-        DayOfWeek.WEDNESDAY to 2,
-        DayOfWeek.THURSDAY to 1,
-        DayOfWeek.FRIDAY to 7,
-        DayOfWeek.SATURDAY to 6
-    )
-
-    fun getYamakandamSegment(dayOfWeek: DayOfWeek): Int {
-        return yamaSegmentMap[dayOfWeek] ?: 1
-    }
-
-    private val gulikaiSegmentMap = mapOf(
-        DayOfWeek.SUNDAY to 6,
-        DayOfWeek.MONDAY to 5,
-        DayOfWeek.TUESDAY to 4,
-        DayOfWeek.WEDNESDAY to 3,
-        DayOfWeek.THURSDAY to 2,
-        DayOfWeek.FRIDAY to 1,
-        DayOfWeek.SATURDAY to 7
-    )
-
-    fun getGulikaiSegment(dayOfWeek: DayOfWeek): Int {
-        return gulikaiSegmentMap[dayOfWeek] ?: 1
-    }
-
 }

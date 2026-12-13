@@ -3,66 +3,64 @@ package com.sd.nithyadharma.model
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.sd.nithyadharma.cards.CardFactory
-import com.sd.nithyadharma.cards.CardMode
+import com.sd.nithyadharma.NithyaDharmaApp
 import com.sd.nithyadharma.cards.CardModel
-import com.sd.nithyadharma.cards.CardType
 import com.sd.nithyadharma.dao.CardRepository
-import com.sd.nithyadharma.dao.PanchangamRepository
-import com.sd.nithyadharma.model.PanchangaAttr.Rasi
+import com.sd.nithyadharma.model.HinduCalendarAttr.HinduCalendar
+import com.sd.nithyadharma.model.HinduCalendarAttr.Rasi
 import com.sd.nithyadharma.util.AlarmSlotNotificationHelpers
+import com.sd.nithyadharma.util.Constants
 import com.sd.nithyadharma.util.FirebaseAppAnalytics
+import com.sd.nithyadharma.util.ObservanceRepository
+import com.sd.nithyadharma.util.PanchangamCalculator
 import com.sd.nithyadharma.util.PreferencesManager
 import com.sd.nithyadharma.util.SlotManager
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.firstOrNull
-import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.coroutines.withContext
+import java.time.LocalDate
+import java.time.LocalDateTime
+import kotlin.coroutines.cancellation.CancellationException
 
 class MainViewModel(
-    private val preferencesManager: PreferencesManager
+    private val preferencesManager: PreferencesManager,
+    private val observanceRepository: ObservanceRepository
 ) : ViewModel() {
 
+    companion object {
+        private const val TAG = "MainViewModel"
+    }
+
     // todo works when someone clicks the logo - remove later
-    fun testingDummyMusicCardMaker() {
-        Log.d("MainViewModel", "testing dummy")
-        val audioFile = Audio_Files.entries.random()
 
-        val customParams = mapOf(
-            "audioKey" to JsonPrimitive(audioFile.toString())
-        )
-
-        val card = CardFactory.makeCard(
-            mode = CardMode.WRITE_FG,
-            type = CardType.MUSIC,
-            expiryOffsetMillis = CardFactory.CARD_EXPIRY_OFFSET_SHORT,
-            customParams = customParams
-        )
-        CoroutineScope(Dispatchers.IO).launch {
-            //val preferencesManager = PreferencesManager(appContext)
-            CardRepository.saveAndAddCard(preferencesManager, card)
+    // todo works when someone clicks the title - remove later
+    suspend fun testingDummyTitle() {
+        Log.d(TAG, "testing testingDummyRatingCardMaker")
+        try {
+            AlarmSlotNotificationHelpers.addGreetingCard(preferencesManager)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.e(TAG, "Error creating dummy greeting card", e)
         }
-    }  // testingDummy ends
+    }
 
-    // todo works when someone clicks the title - remove later
-    suspend fun testingDummyRatingCardMaker() {
-        Log.d("MainViewModel", "testing testingDummyRatingCardMaker")
-        AlarmSlotNotificationHelpers.addRatingCard(preferencesManager)
-    }  // testingDummy ends
+    // todo works when someone clicks the motto - remove later
+    suspend fun testingDummyMotto() {
+        Log.d(TAG, "testing ss testingDummyRasiPalanCardMaker, user points = " + preferencesManager.getUserPoints().first())
+    }
 
-    // todo works when someone clicks the title - remove later
-    suspend fun testingDummyRasiPalanCardMaker() {
-        Log.d("MainViewModel", "testing testingDummyRasiPalanCardMaker")
-//        AlarmSlotNotificationHelpers.addRasiPalanCard(preferencesManager)
-    }  // testingDummy ends
-
+    suspend fun getUserPoints(): Int {
+        return preferencesManager.getUserPoints().first()
+    }
 
     // ----------------------------------
     // section 1 - customer info related
@@ -75,118 +73,232 @@ class MainViewModel(
             initialValue = null
         )
 
-    fun updateCustomerNameRasiLanguage(newName: String,
-                                       newRasi: Rasi,
-                                       language: NDLanguage) {
+    fun updateCustomerNameRasiLanguage(
+        newName: String,
+        newRasi: Rasi,
+        language: NDLanguage
+    ) {
         viewModelScope.launch {
-            val currentInfo = customerInfo.value ?: CustomerInfo.EMPTY
-            val updatedInfo = currentInfo.copy(
-                name = newName,
-                rasi = newRasi
-            )
-            preferencesManager.saveCustomerInfo(updatedInfo)
-            preferencesManager.saveSelectedLanguage(language)
+            try {
+                val currentInfo = customerInfo.value ?: CustomerInfo.EMPTY
+                val updatedInfo = currentInfo.copy(
+                    name = newName,
+                    rasi = newRasi
+                )
+                preferencesManager.saveCustomerInfo(updatedInfo)
+                preferencesManager.saveSelectedLanguage(language)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.e(TAG, "Error updating customer info/language", e)
+            }
         }
-        FirebaseAppAnalytics.logCardLiked(
-            "sign_in",  // since we dont have a card yet
-            "user ${newName} with rasi ${newRasi} & lang ${language} signed" // which contains the current dt
-        )
+
+        val fbMsgString = "user $newName with rasi ${newRasi.toString().lowercase()} & lang ${language.toString().lowercase()} signed"
+
+        try {
+            FirebaseAppAnalytics.logCardLiked(
+                "sign_in",
+                fbMsgString
+            )
+        } catch (e: Exception) {
+            Log.e(TAG, "Error logging sign_in analytics event", e)
+        }
     }
 
     fun saveCustomerInfo(info: CustomerInfo) {
         viewModelScope.launch {
-            preferencesManager.saveCustomerInfo(info)
-        }
-    }
-
-    /**
-     * Always fetches the latest data directly from Preferences/DataStore on-demand,
-     * bypassing StateFlow caching or active UI subscription requirements.
-     */
-    suspend fun getCustomerInfo(): CustomerInfo? {
-        return preferencesManager.getCustomerInfo().firstOrNull()
-    }
-
-    // ----------------------------------
-    // section 2 - panchangam related
-    // ----------------------------------
-
-    // Automatically mirrors the repository's SP and keeps it active during UI lifespan
-    // Direct reference to repository's in-memory StateFlow
-    val staticPanchangam: StateFlow<PanchangaAttr.StaticPanchangam?> =
-        PanchangamRepository.staticPanchangam
-
-    init {
-        viewModelScope.launch(Dispatchers.Default) {
-            /*  todo imp the return value aint used here, will be used in future
-                when sp gets built with customparams instead of argument sp
-                to naalkaatti card. but since the following lines get called
-                everytime i wake my phone , i am commenting them. its unnecessary.
-                it should rather be replaced with a quiz or game card to intrigue
-                the user
-             */
-
-            // 1. Recalculates fresh for 'now', updating PanchangamRepository._staticPanchangam
-            PanchangamRepository.generateStaticPanchangam()
-//            AlarmSlotNotificationHelpers.addNaalKaatiCardWithSP(preferencesManager)
-//
-//            // 2. we put a customer related card last because else
-//            // the naal kaatti comes above greeting.
-//            // lets make a greeting card once while the aqp launches here
-//            AlarmSlotNotificationHelpers.addGreetingCard(preferencesManager)
-        }
-    }
-
-    // instead of calling prefs directly to get dp, we call repo method ssot
-    val dynamicPanchangam: StateFlow<PanchangaAttr.DynamicPanchangam?> =
-        PanchangamRepository.getDynamicPanchangam(preferencesManager)
-        .stateIn(
-            scope = viewModelScope,
-            started = SharingStarted.WhileSubscribed(5000),
-            initialValue = null
-        )
-
-    // Direct reference to Repository's StateFlow—just like SP
-    val futurePanchangam = PanchangamRepository.futurePanchangam
-
-    init {
-        viewModelScope.launch(Dispatchers.Default) {
             try {
-                PanchangamRepository.refreshFuturePanchangam()
+                preferencesManager.saveCustomerInfo(info)
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
-                Log.e("MainViewModel", "Error calculating future panchangam", e)
+                Log.e(TAG, "Error saving customer info", e)
             }
         }
     }
 
-    // ----------------------------------
-    // section 3 - firebase related
-    // ----------------------------------
-
-    init {
-        observeCustomerInfoForFirebase()
+    suspend fun getCustomerInfo(): CustomerInfo? {
+        return try {
+            preferencesManager.getCustomerInfo().firstOrNull()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.e(TAG, "Error fetching customer info", e)
+            null
+        }
     }
 
-    private fun observeCustomerInfoForFirebase() {
+    // -------------------------------------------------------------------------------
+    // section 2 - Daily Calendar: selected-date state , previously panchangam related
+    // -------------------------------------------------------------------------------
+
+
+    // -------------------------------------------------------------------------------
+    // section 2 - Daily Calendar
+    // -------------------------------------------------------------------------------
+
+    private val _dailyCalendarDate =
+        MutableStateFlow(LocalDate.now(Constants.userLocation.zoneId))
+
+    val dailyCalendarDate = _dailyCalendarDate.asStateFlow()
+
+    private val _dailyCalendar =
+        MutableStateFlow<HinduCalendar?>(null)
+
+    val dailyCalendar = _dailyCalendar.asStateFlow()
+
+    private val _dailyCalendarLoading = MutableStateFlow(true)
+
+    val dailyCalendarLoading = _dailyCalendarLoading.asStateFlow()
+
+    // Remember the last actual date checked when the app resumes.
+    private var lastKnownToday =
+        LocalDate.now(Constants.userLocation.zoneId)
+
+    // Date limits move along with the actual current date.
+    val canMoveDailyCalendarBackward: Boolean
+        get() = _dailyCalendarDate.value.isAfter(
+            LocalDate.now(Constants.userLocation.zoneId)
+                .minusDays(Constants.DETAIL_CALENDAR_PRIOR_DAYS.toLong())
+        )
+
+    val canMoveDailyCalendarForward: Boolean
+        get() = _dailyCalendarDate.value.isBefore(
+            LocalDate.now(Constants.userLocation.zoneId)
+                .plusDays(Constants.DETAIL_CALENDAR_CALC_DAYS.toLong())
+        )
+
+    private var dailyCalendarJob: Job? = null
+
+    init {
+        calculateDailyCalendar(_dailyCalendarDate.value)
+
+        // Observe changes made by the expiry alarm through Preferences.
+        observeTodayHinduCalendar()
+    }
+
+    // Called when the app returns to the foreground.
+    // Only move to today if the actual date has changed.
+    fun onAppResumed() {
+        val today = LocalDate.now(Constants.userLocation.zoneId)
+
+        if (today != lastKnownToday) {
+            lastKnownToday = today
+            calculateDailyCalendar(today)
+        }
+    }
+
+    // Observe today's persisted calendar.
+    // The expiry receiver updates Preferences, which emits the new value.
+    private fun observeTodayHinduCalendar() {
         viewModelScope.launch {
-            customerInfo
-                .mapNotNull { it?.name?.trim() }
-                .filter { name -> name.isNotBlank() }
-                .distinctUntilChanged()
-                .collect { validName ->
-                    FirebaseAppAnalytics.setUser(validName) // this is for our firebase db stores and the func is provided by us
-//                    val generatedId = SimpleIdCipher.encrypt(validName)
-//                    FirebaseAppAnalytics.setUserId(generatedId) // this is for firebase purposes and the func is provided by firebase
-//                    FirebaseAppAnalytics.setUserName(validName) // this is for our firebase db stores and the func is provided by us
+            preferencesManager.getHinduCalendar().collect { calendar ->
+
+                val zoneId = Constants.userLocation.zoneId
+                val today = LocalDate.now(zoneId)
+
+                // Do not replace a past/future date being viewed.
+                if (_dailyCalendarDate.value != today) return@collect
+
+                val validCalendar = calendar?.takeIf {
+                    it.calcDttm.toLocalDate() == today &&
+                            LocalDateTime.now(zoneId).isBefore(it.expiryDttm)
+                } ?: return@collect
+
+                _dailyCalendar.value = validCalendar
+            }
+        }
+    }
+
+    fun moveDailyCalendarDate(days: Long) {
+        val today = LocalDate.now(Constants.userLocation.zoneId)
+
+        val minDate = today.minusDays(
+            Constants.DETAIL_CALENDAR_PRIOR_DAYS.toLong()
+        )
+        val maxDate = today.plusDays(
+            Constants.DETAIL_CALENDAR_CALC_DAYS.toLong()
+        )
+
+        val newDate = _dailyCalendarDate.value.plusDays(days)
+
+        if (newDate.isBefore(minDate) || newDate.isAfter(maxDate)) return
+
+        calculateDailyCalendar(newDate)
+    }
+
+    private fun calculateDailyCalendar(date: LocalDate) {
+        _dailyCalendarDate.value = date
+        _dailyCalendar.value = null
+        _dailyCalendarLoading.value = true
+
+        dailyCalendarJob?.cancel()
+
+        dailyCalendarJob = viewModelScope.launch {
+            try {
+                NithyaDharmaApp.awaitEphemerisReady()
+
+                val zoneId = Constants.userLocation.zoneId
+                val now = LocalDateTime.now(zoneId)
+                val today = now.toLocalDate()
+
+                val result = withContext(Dispatchers.Default) {
+                    if (date == today) {
+
+                        val cached =
+                            preferencesManager.getHinduCalendar().first()
+
+                        val validCache = cached?.takeIf {
+                            it.calcDttm.toLocalDate() == today &&
+                                    now.isBefore(it.expiryDttm)
+                        }
+
+                        if (validCache != null) {
+                            validCache
+                        } else {
+                            val fresh =
+                                PanchangamCalculator.calculateHinduCalendarDetails(now)
+
+                            preferencesManager.setHinduCalendar(fresh)
+                            fresh
+                        }
+
+                    } else {
+                        PanchangamCalculator.calculateDetailedCalendarDay(date)
+                            ?.hinduCalendar
+                    }
                 }
+
+                Log.d(
+                    "---DailyCalendar",
+                    "Loaded date=$date, result=$result"
+                )
+
+                if (_dailyCalendarDate.value == date) {
+                    _dailyCalendar.value = result
+                    _dailyCalendarLoading.value = false
+                }
+
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                if (_dailyCalendarDate.value == date) {
+                    Log.e(
+                        "DailyCalendar",
+                        "Failed to calculate calendar for $date",
+                        e
+                    )
+                    _dailyCalendar.value = null
+                    _dailyCalendarLoading.value = false
+                }
+            }
         }
     }
 
     // ---------------------------------------
     // section 4 - slot configuration related
     // ---------------------------------------
-    // 🔑 Single line: UI directly observes SlotManager's reactive state
-    // rest of the logic moved to slotmanager file
 
     val currentSlot: StateFlow<TimeSlotConfig> = SlotManager.currentSlot
 
@@ -198,20 +310,23 @@ class MainViewModel(
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5000),
-            initialValue = NDLanguage.EN
+            initialValue = Constants.DEFAULT_APP_LANGUAGE
         )
 
     fun setLanguage(language: NDLanguage) {
         viewModelScope.launch {
-            preferencesManager.saveSelectedLanguage(language)
-        }
-    }
-
-    private var currentLanguage = NDLanguage.EN
-
-    init {
-        viewModelScope.launch {
-            currentLang.collect { currentLanguage = it }
+            try {
+                preferencesManager.saveSelectedLanguage(language)
+                // lets log user language selection
+                FirebaseAppAnalytics.logCardLiked(
+                    "floating_menu",
+                    "language changed to $language"
+                )
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.e(TAG, "Error saving selected language", e)
+            }
         }
     }
 
@@ -219,34 +334,62 @@ class MainViewModel(
     // section 6 - cards related (Delegated to CardRepository)
     // -------------------------------------------------------
 
-    val activeCards: StateFlow<List<CardModel>> = CardRepository.activeCards
-
     init {
         viewModelScope.launch {
-            CardRepository.loadSavedCards(preferencesManager)
+            try {
+                CardRepository.loadSavedCards(preferencesManager)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.e(TAG, "Error loading saved cards on init", e)
+            }
         }
     }
 
+    val activeCards: StateFlow<List<CardModel>> = CardRepository.activeCards
+
     fun purgeExpiredCards() {
         viewModelScope.launch {
-            CardRepository.purgeExpiredCards(preferencesManager)
+            try {
+                CardRepository.purgeExpiredCards(preferencesManager)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.e(TAG, "Error purging expired cards", e)
+            }
         }
     }
 
     fun saveAndAddCard(newCard: CardModel) {
         viewModelScope.launch {
-            CardRepository.saveAndAddCard(preferencesManager, newCard)
+            try {
+                CardRepository.saveAndAddCard(preferencesManager, newCard)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.e(TAG, "Error saving and adding card", e)
+            }
         }
     }
 
     fun dismissAndRemoveCard(cardId: String) {
         viewModelScope.launch {
-            CardRepository.dismissAndRemoveCard(preferencesManager, cardId)
+            try {
+                CardRepository.dismissAndRemoveCard(preferencesManager, cardId)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.e(TAG, "Error dismissing and removing card $cardId", e)
+            }
         }
     }
 
     fun togglePinCard(cardId: String) {
-        CardRepository.togglePinCard(cardId)
+        try {
+            CardRepository.togglePinCard(cardId)
+        } catch (e: Exception) {
+            Log.e(TAG, "Error toggling pin for card $cardId", e)
+        }
     }
 
     // ----------------------------------
@@ -264,16 +407,26 @@ class MainViewModel(
 
     fun updateCounter(newCount: Int) {
         viewModelScope.launch {
-            preferencesManager.saveCounterValue(newCount)
+            try {
+                preferencesManager.saveCounterValue(newCount)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.e(TAG, "Error updating counter", e)
+            }
         }
     }
 
     fun updateCounterSettings(interval: Int, target: Int) {
         viewModelScope.launch {
-            preferencesManager.saveAlertInterval(interval)
-            preferencesManager.saveFinalCount(target)
+            try {
+                preferencesManager.saveAlertInterval(interval)
+                preferencesManager.saveFinalCount(target)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.e(TAG, "Error updating counter settings", e)
+            }
         }
     }
-
-
 }

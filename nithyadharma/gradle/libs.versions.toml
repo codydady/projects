@@ -42,8 +42,11 @@ compose-material3 = "1.2.1"  # Core M3 (basic icons)
 compose-material-icons-extended = "1.6.8"  # Extended icons (CalendarToday, etc.)
 compose = "1.7.0"
 animationCoreAndroid = "1.7.2" # or your version
+playAppUpdate = "2.1.0"
 
 [libraries]
+play-app-update = { group = "com.google.android.play", name = "app-update", version.ref = "playAppUpdate" }
+play-app-update-ktx = { group = "com.google.android.play", name = "app-update-ktx", version.ref = "playAppUpdate" }
 androidx-fragment = { module = "androidx.fragment:fragment", version.ref = "fragment" }
 androidx-activity-compose-v181 = { module = "androidx.activity:activity-compose", version.ref = "activityComposeVersion" }
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }

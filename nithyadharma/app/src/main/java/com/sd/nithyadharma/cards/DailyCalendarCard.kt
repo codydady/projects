@@ -1,7 +1,6 @@
 package com.sd.nithyadharma.cards
 
 import LocaleManager
-import android.util.Log
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -11,7 +10,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AcUnit
@@ -19,11 +17,14 @@ import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Brightness5
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Grain
+import androidx.compose.material.icons.filled.KeyboardArrowLeft
+import androidx.compose.material.icons.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.SelfImprovement
 import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material.icons.filled.Start
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -39,83 +40,138 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.sd.nithyadharma.model.HinduCalendarAttr
 import com.sd.nithyadharma.model.HinduCalendarAttr.HinduCalendar
 import com.sd.nithyadharma.model.HinduCalendarAttr.ayanamName
 import com.sd.nithyadharma.model.HinduCalendarAttr.karanaName
+import com.sd.nithyadharma.model.HinduCalendarAttr.lunarMaasamName
 import com.sd.nithyadharma.model.HinduCalendarAttr.maasamName
 import com.sd.nithyadharma.model.HinduCalendarAttr.nakshatraName
 import com.sd.nithyadharma.model.HinduCalendarAttr.pakshaName
 import com.sd.nithyadharma.model.HinduCalendarAttr.rasiName
 import com.sd.nithyadharma.model.HinduCalendarAttr.ruthuName
 import com.sd.nithyadharma.model.HinduCalendarAttr.samvatsaraName
-import com.sd.nithyadharma.model.HinduCalendarAttr.tithiName
+import com.sd.nithyadharma.model.HinduCalendarAttr.thithiName
 import com.sd.nithyadharma.model.HinduCalendarAttr.vaaraName
 import com.sd.nithyadharma.model.HinduCalendarAttr.yogaName
-import com.sd.nithyadharma.model.TimeRange
+import com.sd.nithyadharma.model.TimeWindow
 import com.sd.nithyadharma.util.CommonFunctions
 import com.sd.nithyadharma.util.LocalAppLanguage
+import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
+import java.util.Locale
+
 
 @Composable
-fun PanchangamCardContent(
+fun DailyCalendarCardContent(
     hindCal: HinduCalendar?,
+    selectedDate: LocalDate,
+    isLoading: Boolean,
+    canMovePrevious: Boolean,
+    canMoveNext: Boolean,
+    onPrevious: () -> Unit,
+    onNext: () -> Unit,
     textColor: Color
 ) {
     val currentLang = LocalAppLanguage.current
-
-    if (hindCal == null) {
-        Log.w("PanchangamLog", "Data incomplete -> dp is null: ${hindCal == null}")
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(160.dp),
-            contentAlignment = Alignment.Center
-        ) {
-            CircularProgressIndicator(color = textColor, strokeWidth = 2.dp)
-        }
-        return
-    }
-
-    val samvatsara = hindCal.samvatsara?.let { samvatsaraName(it, currentLang) } ?: "—"
-    val ayanam = hindCal.ayanam?.let { ayanamName(it, currentLang) } ?: "—"
-    val ruthu = hindCal.ruthu?.let { ruthuName(it, currentLang) } ?: "—"
-    val maasam = hindCal.maasam?.let { maasamName(it, currentLang) } ?: "—"
-    val paksha = hindCal.paksha?.let { pakshaName(it, currentLang) } ?: "—"
-    val vaara = hindCal.vaara?.let { vaaraName(it, currentLang) } ?: "—"
-    val thithi = hindCal.thithi?.let { tithiName(it, currentLang) } ?: "—"
-    val nakshatra = hindCal.nakshatra?.let { nakshatraName(it, currentLang) } ?: "—"
-    val yoga = hindCal.yoga?.let { yogaName(it, currentLang) } ?: "—"
-    val karana = hindCal.karana?.let { karanaName(it, currentLang) } ?: "—"
-    val chandrashtamam = hindCal.chandrashtamaRasi?.let { rasiName(it, currentLang) } ?: "—"
 
     Column(
         modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(10.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        // --- 1. ELEGANT HERO PILL (Today + Vaara + Muhurtha) ---
-        Surface(
-            color = textColor.copy(alpha = 0.12f),
-            shape = CircleShape
+
+        // -------------------------------------------------
+        // DATE HEADER WITH PREVIOUS / NEXT NAVIGATION
+        // -------------------------------------------------
+
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 2.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            if (hindCal.muhurthaDay == true) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
-                ) {
-                    Text(
-                        text = "✨ " + LocaleManager.getString("str_muhurtha", currentLang),
-                        color = Color.Green,
-                        style = MaterialTheme.typography.bodyMedium,
-                        fontWeight = FontWeight.Bold
+            if (canMovePrevious) {
+                IconButton(onClick = onPrevious) {
+                    Icon(
+                        imageVector = Icons.Default.KeyboardArrowLeft,
+                        contentDescription = "Previous day",
+                        tint = textColor,
+                        modifier = Modifier.size(28.dp)
                     )
                 }
-            } // row
+            } else {
+                Spacer(modifier = Modifier.size(48.dp))
+            }
+
+            Text(
+                text = selectedDate.format(
+                    DateTimeFormatter.ofPattern(
+                        "dd MMM yyyy, EEEE",
+                        Locale.getDefault()
+                    )
+                ),
+                color = textColor,
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Bold,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.weight(1f)
+            )
+
+            if (canMoveNext) {
+                IconButton(onClick = onNext) {
+                    Icon(
+                        imageVector = Icons.Default.KeyboardArrowRight,
+                        contentDescription = "Next day",
+                        tint = textColor,
+                        modifier = Modifier.size(28.dp)
+                    )
+                }
+            } else {
+                Spacer(modifier = Modifier.size(48.dp))
+            }
         }
 
-        // --- 3. DETAILS CARD ---
+        // -------------------------------------------------
+        // LOADING STATE
+        // -------------------------------------------------
+
+        if (isLoading || hindCal == null) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(160.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                CircularProgressIndicator(
+                    color = textColor,
+                    strokeWidth = 2.dp
+                )
+            }
+
+            return
+        }
+
+        // -------------------------------------------------
+        // TODAYS OBSERVANCE EVENTS
+        // -------------------------------------------------
+        val displayEvents = buildList {
+            hindCal.observances.forEach { event ->
+                add(
+                    LocaleManager.getString(
+                        "hc_${event.name.lowercase(Locale.ROOT)}",
+                        currentLang
+                    )
+                )
+            }
+
+            if (hindCal.muhurthaDay == true) {
+                add(LocaleManager.getString("str_muhurtha", currentLang))
+            }
+        }
+
         Surface(
             color = textColor.copy(alpha = 0.08f),
             shape = RoundedCornerShape(20.dp),
@@ -125,112 +181,399 @@ fun PanchangamCardContent(
                 modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.Top,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.CalendarMonth,
+                        contentDescription = null,
+                        tint = textColor.copy(alpha = 0.7f),
+                        modifier = Modifier
+                            .padding(top = 2.dp)
+                            .size(15.dp)
+                    )
+
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(3.dp)
+                    ) {
+                        Text(
+                            text = LocaleManager.getString(
+                                "hc_todays_observances", currentLang
+                            ),
+                            color = textColor.copy(alpha = 0.75f),
+                            fontSize = MaterialTheme.typography.bodyMedium.fontSize,
+                            fontWeight = FontWeight.Medium
+                        )
+
+                        if (displayEvents.isNotEmpty()) {
+
+                            val eventColors = listOf(
+                                Color(0xFFD8B8E8), // Purple
+                                Color(0xFFB8DCC5), // Green
+                                Color(0xFFE8C9A8), // Orange
+                                Color(0xFFB8CCE8), // Blue
+                                Color(0xFFE8B8C9), // Pink
+                                Color(0xFFE8C0B0)  // Coral
+                            )
+
+                            Text(
+                                text = buildAnnotatedString {
+                                    displayEvents.forEachIndexed { index, event ->
+
+                                        if (index > 0) {
+                                            withStyle(SpanStyle(color = Color.White)) {
+                                                append(", ")
+                                            }
+                                        }
+
+                                        withStyle(
+                                            SpanStyle(
+                                                color = eventColors[index % eventColors.size],
+                                                fontWeight = FontWeight.Medium
+                                            )
+                                        ) {
+                                            append(event)
+                                        }
+                                    }
+                                },
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Black,
+                                lineHeight = 15.sp
+                            )
+                        }
+                        else {
+                            Text(
+                                text = LocaleManager.getString(
+                                    "hc_no_observances", currentLang
+                                ),
+                                color = textColor.copy(alpha = 0.6f),
+                                fontSize = 12.sp
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
+        // -------------------------------------------------
+        // RAHU KALAM / YAMAGANDAM
+        // -------------------------------------------------
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+
+            TimingCapsule(
+                label = LocaleManager.getString(
+                    "str_rg",
+                    currentLang
+                ),
+                value = hindCal.rahuKalam?.toDisplayString() ?: "—",
+                textColor = textColor,
+                modifier = Modifier.weight(1f)
+            )
+
+            TimingCapsule(
+                label = LocaleManager.getString(
+                    "str_ya",
+                    currentLang
+                ),
+                value = hindCal.yamaGandam?.toDisplayString() ?: "—",
+                textColor = textColor,
+                modifier = Modifier.weight(1f)
+            )
+        }
+
+        // -------------------------------------------------
+        // NALLA NERAM
+        // -------------------------------------------------
+
+        val nallaNeramStr = formatTimeWindows(hindCal.nallaNeram!!)
+//        Log.d("NallaNeram 2", "Friday windows: ${hindCal.nallaNeram}")
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+
+            TimingCapsule(
+                label = LocaleManager.getString(
+                    "str_nn",
+                    currentLang
+                ),
+                value = nallaNeramStr,
+                textColor = textColor,
+                modifier = Modifier.weight(1f)
+            )
+        }
+
+        // -------------------------------------------------
+        // SUNRISE / SUNSET
+        // -------------------------------------------------
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+
+            TimingCapsule(
+                label = LocaleManager.getString(
+                    "str_sunrisefull",
+                    currentLang
+                ),
+                value = hindCal.sunrise?.format(timeFormatter) ?: "—",
+                textColor = textColor,
+//                icon = Icons.Default.WbSunny,
+                modifier = Modifier.weight(1f)
+            )
+
+            TimingCapsule(
+                label = LocaleManager.getString(
+                    "str_sunsetfull",
+                    currentLang
+                ),
+                value = hindCal.sunset?.format(timeFormatter) ?: "—",
+                textColor = textColor,
+                modifier = Modifier.weight(1f)
+            )
+        }
+
+        // -------------------------------------------------
+        // PANCHANGAM DETAILS
+        // -------------------------------------------------
+        val samvatsara =
+            hindCal.samvatsara?.let {
+                samvatsaraName(it, currentLang)
+            } ?: "—"
+
+        val ayanam =
+            hindCal.ayanam?.let {
+                ayanamName(it, currentLang)
+            } ?: "—"
+
+        val ruthu =
+            hindCal.ruthu?.let {
+                ruthuName(it, currentLang)
+            } ?: "—"
+
+        val maasam =
+            hindCal.maasam?.let {
+                maasamName(it, currentLang)
+            } ?: "—"
+
+        val maasamDay = hindCal.tamilDay
+
+        val lunarMaasam =
+            hindCal.lunarMaasam?.let {
+                lunarMaasamName(it, currentLang)
+            } ?: "—"
+
+        val paksha =
+            hindCal.paksha?.let {
+                pakshaName(it, currentLang)
+            } ?: "—"
+
+        val vaara =
+            hindCal.vaara?.let {
+                vaaraName(it, currentLang)
+            } ?: "—"
+
+        val thithi =
+            hindCal.thithi?.let {
+                thithiName(it, currentLang)
+            } ?: "—"
+
+        val nakshatra =
+            hindCal.nakshatra?.let {
+                nakshatraName(it, currentLang)
+            } ?: "—"
+
+        val thithiNext = with(HinduCalendarAttr) {
+            hindCal.thithi?.next(hindCal.paksha)?.let { thithiName(it, currentLang) } ?: "Tithi: Calculating..."
+        }
+
+        val nakshatraNext = with(HinduCalendarAttr) {
+            hindCal.nakshatra?.next()?.let { nakshatraName(it, currentLang) }
+                ?: "Nakshatra: Calculating..."
+        }
+
+        val yoga =
+            hindCal.yoga?.let {
+                yogaName(it, currentLang)
+            } ?: "—"
+
+        val karana =
+            hindCal.karana?.let {
+                karanaName(it, currentLang)
+            } ?: "—"
+
+        val chandrashtamam =
+            hindCal.chandrashtamaRasi?.let {
+                rasiName(it, currentLang)
+            } ?: "—"
+
+        Surface(
+            color = textColor.copy(alpha = 0.08f),
+            shape = RoundedCornerShape(20.dp),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Column(
+                modifier = Modifier.padding(
+                    horizontal = 14.dp,
+                    vertical = 12.dp
+                ),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+
                 ElegantDetailRow(
                     icon = Icons.Default.Grain,
-                    label = LocaleManager.getString("str_samvatsara", currentLang),
+                    label = LocaleManager.getString(
+                        "str_samvatsara",
+                        currentLang
+                    ),
                     value = samvatsara,
                     textColor = textColor
                 )
+
                 ElegantDetailRow(
                     icon = Icons.Default.AcUnit,
-                    label = LocaleManager.getString("str_ayana", currentLang),
+                    label = LocaleManager.getString(
+                        "str_ayana",
+                        currentLang
+                    ),
                     value = ayanam,
                     textColor = textColor
                 )
+
                 ElegantDetailRow(
                     icon = Icons.Default.Start,
-                    label = LocaleManager.getString("str_ruthu", currentLang),
+                    label = LocaleManager.getString(
+                        "str_ruthu",
+                        currentLang
+                    ),
                     value = ruthu,
                     textColor = textColor
                 )
+
                 ElegantDetailRow(
                     icon = Icons.Default.CalendarMonth,
-                    label = LocaleManager.getString("str_month", currentLang),
-                    value = maasam,
+                    label = LocaleManager.getString(
+                        "str_month",
+                        currentLang
+                    ),
+                    value = maasam + " - " + maasamDay,
                     textColor = textColor
                 )
+
                 ElegantDetailRow(
-                    icon = Icons.Default.Brightness5,
-                    label = LocaleManager.getString("str_pk", currentLang),
-                    value = paksha,
-                    textColor = textColor
-                )
-                ElegantDetailRow(
-                    icon = Icons.Default.AutoAwesome,
-                    label = LocaleManager.getString("str_nk", currentLang),
-                    value = CommonFunctions.getPanchangaTimesString( nakshatra,
-                                        hindCal.nakshatraEndTime!!, currentLang ),
+                    icon = Icons.Default.CalendarMonth,
+                    label = LocaleManager.getString(
+                        "str_lunar_month",
+                        currentLang
+                    ),
+                    value = lunarMaasam,
                     textColor = textColor
                 )
 
                 ElegantDetailRow(
                     icon = Icons.Default.Brightness5,
-                    label = LocaleManager.getString("str_tt", currentLang),
-                    value = CommonFunctions.getPanchangaTimesString( thithi,
-                        hindCal.thithiEndTime!!, currentLang ),
+                    label = LocaleManager.getString(
+                        "str_pk",
+                        currentLang
+                    ),
+                    value = paksha,
+                    textColor = textColor
+                )
+
+                ElegantDetailRow(
+                    icon = Icons.Default.AutoAwesome,
+                    label = LocaleManager.getString(
+                        "str_nk",
+                        currentLang
+                    ),
+                    value = CommonFunctions.getPanchangaTimesStringLegacyStyle(
+                        nakshatra,
+                        hindCal.nakshatraEndTime!!,
+                        nakshatraNext,
+                        selectedDate,
+                        currentLang
+                    ),
+                    textColor = textColor
+                )
+
+                ElegantDetailRow(
+                    icon = Icons.Default.Brightness5,
+                    label = LocaleManager.getString(
+                        "str_tt",
+                        currentLang
+                    ),
+//
+                    value = CommonFunctions.getPanchangaTimesStringLegacyStyle(
+                        thithi,
+                        hindCal.thithiEndTime!!,
+                        thithiNext,
+                        selectedDate,
+                        currentLang
+                    ),
                     textColor = textColor
                 )
 
                 ElegantDetailRow(
                     icon = Icons.Default.SelfImprovement,
-                    label = LocaleManager.getString("str_yg", currentLang),
-                    value = CommonFunctions.getPanchangaTimesString( yoga,
-                        hindCal.yogaEndTime!!, currentLang ),
+                    label = LocaleManager.getString(
+                        "str_yg",
+                        currentLang
+                    ),
+                    value = CommonFunctions.getPanchangaTimesString(
+                        yoga,
+                        hindCal.yogaEndTime!!,
+                        selectedDate,
+                        currentLang
+                    ),
                     textColor = textColor
                 )
 
                 ElegantDetailRow(
                     icon = Icons.Default.Grain,
-                    label = LocaleManager.getString("str_kr", currentLang),
-                    value = CommonFunctions.getPanchangaTimesString( karana,
-                        hindCal.karanaEndTime!!, currentLang ),
+                    label = LocaleManager.getString(
+                        "str_kr",
+                        currentLang
+                    ),
+                    value = CommonFunctions.getPanchangaTimesString(
+                        karana,
+                        hindCal.karanaEndTime!!,
+                        selectedDate,
+                        currentLang
+                    ),
                     textColor = textColor
                 )
 
                 ElegantDetailRow(
                     icon = Icons.Default.Shield,
-                    label = LocaleManager.getString("str_cr", currentLang),
+                    label = LocaleManager.getString(
+                        "str_cr",
+                        currentLang
+                    ),
                     value = chandrashtamam,
                     textColor = textColor
                 )
             }
-        } //3. panchanga details end
-
-        // --- 3. INAUSPICIOUS TIMINGS CAPSULES (Rahu / Yamagandam / Gulika) ---
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(6.dp)
-        ) {
-            TimingCapsule(
-                label = LocaleManager.getString("str_rg", currentLang),
-                value = hindCal.rahuKalam?.toDisplayString() ?: "—",
-                textColor = textColor,
-                modifier = Modifier.weight(1f)
-            )
-            TimingCapsule(
-                label = LocaleManager.getString("str_ya", currentLang),
-                value = hindCal.yamaGandam?.toDisplayString() ?: "—",
-                textColor = textColor,
-                modifier = Modifier.weight(1f)
-            )
-//            TimingCapsule(
-//                label = LocaleManager.getString("str_gk", currentLang),
-//                value = sp.gulikan?.toDisplayString() ?: "—",
-//                textColor = textColor,
-//                modifier = Modifier.weight(1f)
-//            )
         }
+
     }
-} //PanchangamCardContent ends
+}
 
 private val timeFormatter = DateTimeFormatter.ofPattern("h:mm a")
 
-fun TimeRange.toDisplayString(): String {
-    return "${start.format(timeFormatter)} - ${end.format(timeFormatter)}"
-}
-
-fun getAmPm(time: LocalDateTime): String {
-    return if (time.hour < 12) "AM" else "PM"
+fun formatTimeWindows(windows: List<TimeWindow>, separator: String = ", "): String {
+    if (windows.isEmpty()) return ""
+    return windows.joinToString(separator) { window ->
+        "${window.start.format(timeFormatter)} - ${window.end.format(timeFormatter)}"
+    }
 }
 
 // for empty card display string

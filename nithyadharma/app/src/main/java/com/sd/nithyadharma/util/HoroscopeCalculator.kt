@@ -16,12 +16,12 @@ import com.sd.nithyadharma.model.HoroscopeAttr.VIMSHOTTARI_YEAR_DAYS
 import com.sd.nithyadharma.model.HoroscopeAttr.getNakshatraLord
 import com.sd.nithyadharma.model.HoroscopeAttr.vimshottariDashaOrder
 import com.sd.nithyadharma.model.HoroscopeAttr.vimshottariDashaYears
-import com.sd.nithyadharma.model.PanchangaAttr.Karana
-import com.sd.nithyadharma.model.PanchangaAttr.Nakshatra
-import com.sd.nithyadharma.model.PanchangaAttr.Rasi
-import com.sd.nithyadharma.model.PanchangaAttr.Thithi
-import com.sd.nithyadharma.model.PanchangaAttr.Vaara
-import com.sd.nithyadharma.model.PanchangaAttr.Yoga
+import com.sd.nithyadharma.model.HinduCalendarAttr.Karana
+import com.sd.nithyadharma.model.HinduCalendarAttr.Nakshatra
+import com.sd.nithyadharma.model.HinduCalendarAttr.Rasi
+import com.sd.nithyadharma.model.HinduCalendarAttr.Thithi
+import com.sd.nithyadharma.model.HinduCalendarAttr.Vaara
+import com.sd.nithyadharma.model.HinduCalendarAttr.Yoga
 
 import swisseph.*
 import java.time.*
@@ -101,7 +101,7 @@ class HoroscopeCalculator {
 
         // todo , make all a these relative to user , TIMEZONE MUST BE FROM ANYWHERE
         val zoned = birthDttm
-            .atZone(Constants.INDIA_ZONE)
+            .atZone(Constants.userLocation.zoneId)
             .withZoneSameInstant(ZoneOffset.UTC)
 
         val jd = toJulianDayUTC(zoned)
@@ -352,11 +352,11 @@ class HoroscopeCalculator {
      * Accepts LocalDateTime (defaults to getCurrentTime()).
      */
     fun calcPlanetaryPositions(
-        dateTime: LocalDateTime = CommonFunctions.getCurrentTime()
+        dateTime: LocalDateTime = CommonFunctions.getCurrentDateTime()
     ): DailyPlanetaryPositions {
 
         // Convert LocalDateTime (IST) directly to UTC Julian Day internally
-        val utcZdt = dateTime.atZone(Constants.INDIA_ZONE).withZoneSameInstant(ZoneOffset.UTC)
+        val utcZdt = dateTime.atZone(Constants.userLocation.zoneId).withZoneSameInstant(ZoneOffset.UTC)
         val jd = toJulianDayUTC(utcZdt)
 
         val sunX = planetState(jd, SweConst.SE_SUN)

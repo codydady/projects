@@ -1,11 +1,11 @@
 package com.sd.nithyadharma.model
 
-import com.sd.nithyadharma.model.PanchangaAttr.Karana
-import com.sd.nithyadharma.model.PanchangaAttr.Nakshatra
-import com.sd.nithyadharma.model.PanchangaAttr.Rasi
-import com.sd.nithyadharma.model.PanchangaAttr.Thithi
-import com.sd.nithyadharma.model.PanchangaAttr.Vaara
-import com.sd.nithyadharma.model.PanchangaAttr.Yoga
+import com.sd.nithyadharma.model.HinduCalendarAttr.Karana
+import com.sd.nithyadharma.model.HinduCalendarAttr.Nakshatra
+import com.sd.nithyadharma.model.HinduCalendarAttr.Rasi
+import com.sd.nithyadharma.model.HinduCalendarAttr.Thithi
+import com.sd.nithyadharma.model.HinduCalendarAttr.Vaara
+import com.sd.nithyadharma.model.HinduCalendarAttr.Yoga
 import kotlinx.serialization.Serializable
 import java.time.LocalDate
 import java.time.LocalTime

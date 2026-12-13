@@ -16,11 +16,14 @@ interface TempleDao {
     @Query("SELECT * FROM $TABLE_NAME")
     fun getAllTemples(): Flow<List<TempleItem>>
 
+    @Query("SELECT * FROM $TABLE_NAME WHERE dm IS NOT NULL")
+    fun getQuizTemples(): Flow<List<TempleItem>>
+
     @Query("SELECT * FROM $TABLE_NAME WHERE temple_id = :templeId LIMIT 1")
     suspend fun getTempleById(templeId: String): TempleItem?
 
-    @Query("UPDATE $TABLE_NAME SET visit_dt = :visitedDate WHERE temple_id = :templeId")
-    suspend fun updateTempleVisitedDate(templeId: String, visitedDate: String?)
+//    @Query("UPDATE $TABLE_NAME SET visit_dt = :visitedDate WHERE temple_id = :templeId")
+//    suspend fun updateTempleVisitedDate(templeId: String, visitedDate: String?)
 
     @Query("""
         SELECT * FROM $TABLE_NAME

@@ -1,97 +1,77 @@
 package com.sd.nithyadharma.util
 
-import androidx.annotation.RawRes
-import com.sd.nithyadharma.R
 import android.content.Context
+import android.media.AudioAttributes
 import android.media.SoundPool
 import android.util.Log
+import androidx.annotation.RawRes
+import com.sd.nithyadharma.R
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.CopyOnWriteArraySet
 
 enum class AppSound(@RawRes val resId: Int) {
     KUDUK(R.raw.smallkuduk),
-    THREE_BELLS(R.raw.nd_temple_bell)
+    THREE_BELLS(R.raw.nd_temple_3_bells)
 }
 
 class SoundManager private constructor(context: Context) {
-    private var soundPool: SoundPool? = null
-    private val soundIdMap = mutableMapOf<AppSound, Int>()
-    private val loadedSounds = mutableSetOf<Int>()
-    private val pendingPlays = mutableSetOf<AppSound>()
     private val appContext: Context = context.applicationContext
-    @Volatile private var isInitializing = false
+
+    private val audioAttributes = AudioAttributes.Builder()
+        .setUsage(AudioAttributes.USAGE_MEDIA)
+        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+        .build()
+
+    private val soundPool: SoundPool = SoundPool.Builder()
+        .setMaxStreams(4)
+        .setAudioAttributes(audioAttributes)
+        .build()
+
+    private val soundIdMap = ConcurrentHashMap<AppSound, Int>()
+    private val loadedSounds = CopyOnWriteArraySet<Int>()
+    private val pendingPlays = CopyOnWriteArraySet<AppSound>()
 
     init {
-        initializeSoundPool()
-    }
+        soundPool.setOnLoadCompleteListener { _, soundId, status ->
+            if (status == 0) {
+                loadedSounds.add(soundId)
 
-    private fun initializeSoundPool() {
-        if (isInitializing) return
-        isInitializing = true
-
-        try {
-            soundPool?.release()
-            soundPool = SoundPool.Builder().setMaxStreams(4).build()
-
-            soundPool?.setOnLoadCompleteListener { _, soundId, status ->
-                if (status == 0) {
-                    loadedSounds.add(soundId)
-
-                    val sound = soundIdMap.entries.find { it.value == soundId }?.key
-                    if (sound != null && pendingPlays.contains(sound)) {
-                        pendingPlays.remove(sound)
-                        soundPool?.play(soundId, 1f, 1f, 0, 0, 1f)
-                    }
-                } else {
-                    Log.e(TAG, "Failed to load soundId: $soundId, status: $status")
+                // If a play request came in before loading completed, play it now
+                val sound = soundIdMap.entries.find { it.value == soundId }?.key
+                if (sound != null && pendingPlays.remove(sound)) {
+                    soundPool.play(soundId, 1f, 1f, 1, 0, 1f)
                 }
+            } else {
+                Log.e(TAG, "Failed to load soundId: $soundId, status: $status")
             }
+        }
 
-            AppSound.entries.forEach { sound ->
-                val soundId = soundPool?.load(appContext, sound.resId, 1) ?: 0
-                if (soundId != 0) {
-                    soundIdMap[sound] = soundId
-                }
+        // Preload all raw resources on manager creation
+        AppSound.entries.forEach { sound ->
+            val soundId = soundPool.load(appContext, sound.resId, 1)
+            if (soundId != 0) {
+                soundIdMap[sound] = soundId
             }
-            isInitializing = false
-        } catch (e: Exception) {
-            Log.e(TAG, "Failed to initialize SoundPool", e)
-            isInitializing = false
         }
     }
 
     fun play(sound: AppSound) {
         val soundId = soundIdMap[sound]
-        if (soundId != null && loadedSounds.contains(soundId) && soundPool != null) {
-            soundPool?.play(soundId, 1f, 1f, 0, 0, 1f)
+        if (soundId != null && loadedSounds.contains(soundId)) {
+            soundPool.play(soundId, 1f, 1f, 1, 0, 1f)
         } else {
             pendingPlays.add(sound)
-            if (soundPool == null) {
-                initializeSoundPool()
-            }
         }
     }
 
     fun playKuduk() = play(AppSound.KUDUK)
     fun playThreeBells() = play(AppSound.THREE_BELLS)
 
-    fun release() {
-        try {
-            soundPool?.release()
-            soundPool = null
-            soundIdMap.clear()
-            loadedSounds.clear()
-            pendingPlays.clear()
-            synchronized(SoundManager::class.java) {
-                instance = null
-            }
-            Log.d(TAG, "SoundPool released")
-        } catch (e: Exception) {
-            Log.e(TAG, "Error releasing SoundPool", e)
-        }
-    }
-
     companion object {
         private const val TAG = "SoundManager"
-        @Volatile private var instance: SoundManager? = null
+
+        @Volatile
+        private var instance: SoundManager? = null
 
         fun getInstance(context: Context): SoundManager =
             instance ?: synchronized(this) {

@@ -362,23 +362,23 @@ fun TempleMapScreen(
             nearbyTemplesState.forEach { temple ->
                 // --- NEW: Skip if temple is not marked when user wants to see only marked temples ---
                 // This is the core logic for filtering based on the toggle and visit_dt
-                if (showOnlyMarkedTemples) {
-                    if (temple.marked?.equals("y") != true) {
-//                        Log.d("TempleMapScreen", "Skipping marker for non marked temple ${temple.name} (ID: ${temple.temple_id}) as 'show marked' is true.")
-                        return@forEach // Skip to the next temple in the loop
-                    }
-                    else {
-//                        Log.d("TempleMapScreen", "marked temple ${temple.name} (ID: ${temple.temple_id}) as 'show marked' is true.")
-                    }
-                }
+//                if (showOnlyMarkedTemples) {
+//                    if (temple.marked?.equals("y") != true) {
+////                        Log.d("TempleMapScreen", "Skipping marker for non marked temple ${temple.name} (ID: ${temple.temple_id}) as 'show marked' is true.")
+//                        return@forEach // Skip to the next temple in the loop
+//                    }
+//                    else {
+////                        Log.d("TempleMapScreen", "marked temple ${temple.name} (ID: ${temple.temple_id}) as 'show marked' is true.")
+//                    }
+//                }
                 // --- End NEW Skip Logic ---
 
                 // --- NEW: Skip if temple is visited and user wants to hide visited temples ---
                 // This is the core logic for filtering based on the toggle and visit_dt
-                if (hideVisitedTemples && temple.visit_dt != null) {
-//                    Log.d("TempleMapScreen", "Skipping marker for visited temple ${temple.name} (ID: ${temple.temple_id}) as 'hide Visited' is true.")
-                    return@forEach // Skip to the next temple in the loop
-                }
+//                if (hideVisitedTemples && temple.visit_dt != null) {
+////                    Log.d("TempleMapScreen", "Skipping marker for visited temple ${temple.name} (ID: ${temple.temple_id}) as 'hide Visited' is true.")
+//                    return@forEach // Skip to the next temple in the loop
+//                }
 
                 // --- 1. Skip rendering if deity is unrecognized ---
                 val drawableResId = when {
@@ -493,23 +493,23 @@ fun TempleMapScreen(
                                     if ( Constants.PAYING_CUSTOMER) {
 
                                         val templeIdFromMarker = temple.temple_id
-                                        if (templeIdFromMarker != null) {
-                                            scope.launch {
-                                                currentTempleItemForInfoWindow = templeDao.getTempleById(templeIdFromMarker)
-
-                                                // Update the TextView immediately after fetching fresh data
-                                                visitedTxtBox?.apply {
-                                                    text =
-                                                        if (currentTempleItemForInfoWindow?.visit_dt != null) {
-                                                            "✓ Visited (${currentTempleItemForInfoWindow!!.visit_dt})"
-                                                        } else {
-                                                            "□ Not Visited"
-                                                        }
-                                                    setTextColor(if (currentTempleItemForInfoWindow?.visit_dt != null) Color.BLUE else Color.BLACK)
-                                                    mView.invalidate() // Invalidate the InfoWindow's view
-                                                }
-                                            }
-                                        }
+//                                        if (templeIdFromMarker != null) {
+//                                            scope.launch {
+//                                                currentTempleItemForInfoWindow = templeDao.getTempleById(templeIdFromMarker)
+//
+//                                                // Update the TextView immediately after fetching fresh data
+//                                                visitedTxtBox?.apply {
+//                                                    text =
+//                                                        if (currentTempleItemForInfoWindow?.visit_dt != null) {
+//                                                            "✓ Visited (${currentTempleItemForInfoWindow!!.visit_dt})"
+//                                                        } else {
+//                                                            "□ Not Visited"
+//                                                        }
+//                                                    setTextColor(if (currentTempleItemForInfoWindow?.visit_dt != null) Color.BLUE else Color.BLACK)
+//                                                    mView.invalidate() // Invalidate the InfoWindow's view
+//                                                }
+//                                            }
+//                                        }
 
                                         visitedTxtBox?.apply {
                                             visibility = View.VISIBLE
@@ -536,8 +536,8 @@ fun TempleMapScreen(
                                             setOnClickListener {
                                                 currentTempleItemForInfoWindow?.let { templeInInfoWindow -> // Use the freshly fetched temple item from local state
                                                     scope.launch {
-                                                        val isCurrentlyVisited =
-                                                            templeInInfoWindow.visit_dt != null
+                                                        val isCurrentlyVisited = true
+//                                                            templeInInfoWindow.visit_dt != null
 
                                                         // Only proceed if the temple is NOT currently visited (i.e., visit_dt is null)
                                                         if (!isCurrentlyVisited) {
@@ -558,10 +558,10 @@ fun TempleMapScreen(
                                                                 "$formattedMonth $currentYearShort"
 
                                                             // Update the DB
-                                                            templeDao.updateTempleVisitedDate(
-                                                                templeInInfoWindow.temple_id,
-                                                                newVisitedDate
-                                                            )
+//                                                            templeDao.updateTempleVisitedDate(
+//                                                                templeInInfoWindow.temple_id,
+//                                                                newVisitedDate
+//                                                            )
                                                             Log.d(
                                                                 "TempleMapScreen",
                                                                 "Temple ${templeInInfoWindow.name} (ID: ${templeInInfoWindow.temple_id}) visit_dt updated to: $newVisitedDate. InfoWindow updated locally."
@@ -578,8 +578,8 @@ fun TempleMapScreen(
                                                             // Update the `currentTempleItemForInfoWindow` local state after DB update.
                                                             // This makes sure if the user clicks again rapidly, the 'isCurrentlyVisited'
                                                             // logic will use the most recent value without another DB fetch.
-                                                            currentTempleItemForInfoWindow =
-                                                                templeInInfoWindow.copy(visit_dt = newVisitedDate)
+//                                                            currentTempleItemForInfoWindow =
+//                                                                templeInInfoWindow.copy(visit_dt = newVisitedDate)
 
                                                             // After updating, re-fetch temples for the current location
                                                             // This ensures the map markers and info window state are fresh,

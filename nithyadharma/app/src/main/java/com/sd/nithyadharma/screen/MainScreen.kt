@@ -2,9 +2,7 @@ package com.sd.nithyadharma.screen
 
 import LocaleManager
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.animateColor
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.EaseInOut
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
@@ -12,7 +10,6 @@ import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.keyframes
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
@@ -20,6 +17,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleOut
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.slideInVertically
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
@@ -76,11 +74,14 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
@@ -88,6 +89,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -102,25 +104,27 @@ import com.sd.nithyadharma.cards.CardFactory
 import com.sd.nithyadharma.cards.CardModel
 import com.sd.nithyadharma.cards.CardType
 import com.sd.nithyadharma.cards.CounterCardContent
+import com.sd.nithyadharma.cards.DailyCalendarCardContent
 import com.sd.nithyadharma.cards.DharmaTodayCardContent
-import com.sd.nithyadharma.cards.FuturePanchangamContent
 import com.sd.nithyadharma.cards.GreetingCardContent
 import com.sd.nithyadharma.cards.HinduCalendarCardContent
 import com.sd.nithyadharma.cards.LightALampCardContent
 import com.sd.nithyadharma.cards.MusicCardContent
-import com.sd.nithyadharma.cards.NaalKaattiCardContent
-import com.sd.nithyadharma.cards.PanchangamCardContent
 import com.sd.nithyadharma.cards.PanchangamNotificationCardContent
 import com.sd.nithyadharma.cards.PujaStoreCardContent
+import com.sd.nithyadharma.cards.QuizCardContent
 import com.sd.nithyadharma.cards.RasiPalanCardContent
 import com.sd.nithyadharma.cards.RatingShareCardContent
 import com.sd.nithyadharma.cards.RequestHelpCardContent
 import com.sd.nithyadharma.cards.formatMillisToHoursMins
 import com.sd.nithyadharma.cards.toEnglish
+import com.sd.nithyadharma.dao.AppDatabase
+import com.sd.nithyadharma.game.templerun.TempleRunScreen
+import com.sd.nithyadharma.model.HinduCalendarAttr
+import com.sd.nithyadharma.model.HinduCalendarAttr.Rasi
 import com.sd.nithyadharma.model.MainViewModel
 import com.sd.nithyadharma.model.NDLanguage
-import com.sd.nithyadharma.model.PanchangaAttr
-import com.sd.nithyadharma.model.PanchangaAttr.Rasi
+import com.sd.nithyadharma.screen.NavMenuProvider.QuizConfig
 import com.sd.nithyadharma.util.CommonFunctions
 import com.sd.nithyadharma.util.Constants
 import com.sd.nithyadharma.util.FirebaseAppAnalytics
@@ -277,7 +281,10 @@ fun MainScreen(
     onDismissCard: (String) -> Unit,
     onTogglePinCard: (String) -> Unit,
     onSlotColorChanged: (Color) -> Unit,
-    onTempleItemClick: () -> Unit
+    onTempleItemClick: () -> Unit,
+    navMenuConfiguration: NavMenuConfiguration,
+    onQuickActionClick: (NavMenuItem) -> Unit,
+    onReadMorningBriefing: () -> Unit
 ) {
     // 🔑 Read language directly from the Composition environment
     val currentLang = LocalAppLanguage.current
@@ -295,9 +302,16 @@ fun MainScreen(
     val customerInfo by mainViewModel.customerInfo.collectAsStateWithLifecycle()
 
     // 🔑 Read cached static & dynamic panchangam directly from ViewModel
-    val staticPanchangam by mainViewModel.staticPanchangam.collectAsState()
-    val dynamicPanchangam by mainViewModel.dynamicPanchangam.collectAsState()
-    val futureNDayPanchangam by mainViewModel.futurePanchangam.collectAsState()
+    val dailyCalendarDate by mainViewModel.dailyCalendarDate.collectAsState()
+    val dailyCalendar by mainViewModel.dailyCalendar.collectAsState()
+    val dailyCalendarLoading by mainViewModel.dailyCalendarLoading.collectAsState()
+
+    val appContext = LocalContext.current
+    val templeDao = remember(appContext) {
+        AppDatabase.getDatabase(appContext).templeDao()
+    }
+
+    val coroutineScope = rememberCoroutineScope()
 
     // Prompt user if customerInfo loaded and name is still blank
     //    if (customerInfo != null && customerInfo.name.isBlank()) {
@@ -342,6 +356,7 @@ fun MainScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(Color.Black)
+            .padding(horizontal = 4.dp)
             .drawBehind {
                 if (glowProgress > 0f) {
                     val animatedColor1 = lerp(Color.Black, color1, glowProgress)
@@ -354,16 +369,16 @@ fun MainScreen(
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         // --- 10 PT TOP CLEARANCE + STATIC TITLE CARD ---
-        Spacer(modifier = Modifier.height(10.dp))
+        Spacer(modifier = Modifier.height(6.dp))
 
         TitleCard(
             mainViewModel = mainViewModel,
-            onTempleItemClick,
+            onTempleItemClick, // imp - this takes them to temple map screen.
             textColor = Constants.DarkIvory, // we override slot theme textColor,
             currentLang = currentLang,
             modifier = Modifier
                 .statusBarsPadding()
-                .fillMaxWidth(0.95f) // Matched to container width (0.95f)
+                .fillMaxWidth(0.98f) // Matched to container width (0.95f)
         )
 
         // --- REDUCED SPACE BETWEEN TITLE CARD AND CONTAINER ---
@@ -372,7 +387,7 @@ fun MainScreen(
         // --- OUTER SCROLLABLE CONTAINER WITH ELEGANT BORDER ---
         Box(
             modifier = Modifier
-                .fillMaxWidth(0.95f)
+                .fillMaxWidth(0.98f)
                 .weight(1f)
                 .border(
                     width = 0.dp,
@@ -386,14 +401,15 @@ fun MainScreen(
                 )
                 .clip(RoundedCornerShape(20.dp))
                 .background(Color.Black.copy(alpha = 0.30f))
-                .padding(horizontal = 12.dp, vertical = 8.dp),   // or reduce top only
+                .padding(horizontal = 6.dp, vertical = 8.dp),   // gg was 12.dp hori
             contentAlignment = Alignment.TopCenter // 👈 1. ADD THIS to center the empty message perfectly
         ) {
             if (activeCards.isEmpty()) { // 👈 2. ADD THIS CHECK
 
                 // 👈 3. ADD YOUR EMPTY TEXT HERE
                 val shortExpiryText = formatMillisToHoursMins(CardFactory.CARD_EXPIRY_OFFSET_SHORT) // "6:00h"
-                val longExpiryText = formatMillisToHoursMins(CardFactory.CARD_EXPIRY_OFFSET_LONG)   // "12:00h"
+                val longExpiryText = formatMillisToHoursMins(CardFactory.CARD_EXPIRY_OFFSET_LONG)   // "3 days"
+                val weekExpiryText = formatMillisToHoursMins(CardFactory.CARD_EXPIRY_OFFSET_WEEK)   // "one week"
 
                 // no need to locale this to tamil as it would be an overkill i felt
                 Text(
@@ -457,19 +473,6 @@ fun MainScreen(
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .animateItem(
-                                    fadeInSpec = tween(
-                                        durationMillis = 1500,
-                                        easing = FastOutSlowInEasing
-                                    ),
-                                    placementSpec = tween(
-                                        durationMillis = 1400,
-                                        easing = FastOutSlowInEasing
-                                    ),
-                                    fadeOutSpec = tween(
-                                        durationMillis = 600
-                                    )
-                                )
                         ) {
                             DismissibleCardContainer(
                                 card = card,
@@ -529,45 +532,30 @@ fun MainScreen(
                                             textColor = textColor
                                         )
                                     }
-                                    CardType.PANCHANGAM -> {
-                                        /*
-                                            todo , for panchangam , while loading cards , we must
-                                             serialise and persist both staticPanchangam & dynamicPanchangam
-                                             in customjson field of the cardmodel object and treat it
-                                             with cardmode read or write param.
-                                         */
-                                        /*
-                                            todo , not doing
-                                             val panchangamData = mapOf(
-                                                "staticData" to Json.encodeToJsonElement(staticPanchangam),
-                                                "dynamicData" to Json.encodeToJsonElement(dynamicPanchangam)
-                                                )
-                                                as the sp and dp objects have no serialisers, rather its too much to implement now
-                                         */
-                                        PanchangamCardContent(
-                                            sp = staticPanchangam,
-                                            dp = dynamicPanchangam,
+                                    CardType.DAILY_CALENDAR -> {
+                                        DailyCalendarCardContent(
+                                            hindCal = dailyCalendar,
+                                            selectedDate = dailyCalendarDate,
+                                            isLoading = dailyCalendarLoading,
+                                            canMovePrevious = mainViewModel.canMoveDailyCalendarBackward,
+                                            canMoveNext = mainViewModel.canMoveDailyCalendarForward,
+                                            onPrevious = {
+                                                mainViewModel.moveDailyCalendarDate(-1)
+                                            },
+                                            onNext = {
+                                                mainViewModel.moveDailyCalendarDate(1)
+                                            },
                                             textColor = textColor
                                         )
                                     }
+
                                     CardType.DP_NOTIFICATION -> {
                                         PanchangamNotificationCardContent(
                                             paramsMap = card.customParams ?: emptyMap(),
                                             textColor = textColor
                                         )
                                     }
-                                    CardType.NAAL_KAATTI -> {
-                                        NaalKaattiCardContent(
-                                            sp = staticPanchangam,
-                                            textColor = textColor
-                                        )
-                                    }
-                                    CardType.FUTURE_N_DAYS -> {
-                                        FuturePanchangamContent(
-                                            nextNDaysDp = futureNDayPanchangam,
-                                            textColor = textColor
-                                        )
-                                    }
+
                                     CardType.MUSIC -> {
                                         /* TODO() we dont want to do it as it is only triggered
                                          from slot changes. it must be dummy to avoid issues
@@ -581,17 +569,25 @@ fun MainScreen(
                                         RatingShareCardContent(
                                             textColor = textColor,
                                             onRatingSelected = { rating ->
+                                                // todo  not a great way of mixing stuff , but i do as this is the only place to see points
+                                                val userPoints = coroutineScope.launch {
+                                                    mainViewModel.getUserPoints()
+                                                }
                                                 FirebaseAppAnalytics.logCardLiked(
                                                     card.type.toEnglish().lowercase(),
-                                                    "" + rating /* so we get a string */)
+                                                    "" + rating + ", user points "+ userPoints/* so we get a string */)
                                             }
                                         )
                                     }
                                     CardType.GREETING -> {
                                         GreetingCardContent(
                                             paramsMap = card.customParams ?: emptyMap(),
-                                            textColor = textColor
+                                            textColor = textColor,
+                                            quickActions = navMenuConfiguration.greetingItems,
+                                            onQuickActionClick = onQuickActionClick,
+                                            onReadMorningBriefing = onReadMorningBriefing
                                         )
+
                                     }
                                     CardType.MAP -> TODO() // since it is big, leaving as a screen.
 
@@ -608,6 +604,19 @@ fun MainScreen(
                                             textColor = textColor
                                         )
                                     }
+
+                                    CardType.GAME_TEMPLE_RUN -> {
+                                        TempleRunScreen()
+                                    }
+
+                                    CardType.QUIZ -> {
+                                        QuizCardContent(templeDao = templeDao,
+                                            questionCount = QuizConfig.count,
+                                            textColor = textColor,
+                                            containerColor = midColor,
+                                            onDismiss = { onDismissCard(card.id) }
+                                        )
+                                    }
                                 }
                             }
                         }
@@ -618,132 +627,6 @@ fun MainScreen(
 
         // --- 10 PT BOTTOM CLEARANCE ---
         Spacer(modifier = Modifier.height(10.dp))
-    }
-}
-
-// --- 3. STATIC TITLE CARD COMPONENT ---
-
-@Composable
-fun NewTitleCard(
-    mainViewModel: MainViewModel,
-    onTempleItemClick: () -> Unit,
-    textColor: Color,
-    currentLang: NDLanguage,
-    modifier: Modifier = Modifier
-) {
-    val infiniteTransition = rememberInfiniteTransition(label = "gemini_rich_gradient")
-
-    // 1. Top Color: Subtle, rich muted tones
-    val topColor by infiniteTransition.animateColor(
-        initialValue = Color(0xFF2D482F),
-        targetValue = Color(0xFF2D482F),
-        animationSpec = infiniteRepeatable(
-            animation = keyframes {
-                durationMillis = 30000
-                Color(0xFF2D482F) at 0 with EaseInOut       // Deep Forest
-                Color(0xFF573C23) at 6000 with EaseInOut    // Muted Amber
-                Color(0xFF391A5E) at 12000 with EaseInOut   // Slate Purple
-                Color(0xFF21385B) at 18000 with EaseInOut   // Dark Steel Blue
-                Color(0xFF4D293C) at 24000 with EaseInOut   // Muted Plum
-                Color(0xFF2D482F) at 30000 with EaseInOut
-            },
-            repeatMode = RepeatMode.Restart
-        ),
-        label = "topColor"
-    )
-
-// 2. Bottom Color: Dark bases carrying a slight hint of the top hue
-    val bottomColor by infiniteTransition.animateColor(
-        initialValue = Color(0xFF0F1A10),
-        targetValue = Color(0xFF0F1A10),
-        animationSpec = infiniteRepeatable(
-            animation = keyframes {
-                durationMillis = 30000
-                Color(0xFF0F1A10) at 0 with EaseInOut       // Very Dark Forest Base
-                Color(0xFF1F150D) at 6000 with EaseInOut    // Very Dark Amber Base
-                Color(0xFF150924) at 12000 with EaseInOut   // Very Dark Purple Base
-                Color(0xFF0B1421) at 18000 with EaseInOut   // Very Dark Blue Base
-                Color(0xFF1C0E15) at 24000 with EaseInOut   // Very Dark Plum Base
-                Color(0xFF0F1A10) at 30000 with EaseInOut
-            },
-            repeatMode = RepeatMode.Restart
-        ),
-        label = "bottomColor"
-    )
-
-    // Vertical top-to-bottom dual-tone gradient brush
-    val richGeminiBrush = Brush.linearGradient(
-        colors = listOf(
-            topColor,
-            topColor.copy(alpha = 0.9f),
-            bottomColor
-        ),
-        start = Offset(0f, 0f),
-        end = Offset(0f, Float.POSITIVE_INFINITY)
-    )
-    // 1. Direct 2-color stop: Exact Top-to-Bottom mapping
-    val subtleGeminiBrush = Brush.verticalGradient(
-        colors = listOf(
-            topColor,    // Starts exactly at Top (Y = 0)
-            bottomColor  // Ends exactly at Bottom (Y = max)
-        )
-    )
-    Box(
-        modifier = modifier
-            .clip(RoundedCornerShape(16.dp))
-            .background(subtleGeminiBrush)
-            .padding(horizontal = 20.dp, vertical = 6.dp),
-        contentAlignment = Alignment.Center
-    ) {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
-        ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Image(
-                    painter = painterResource(id = R.drawable.logo),
-                    contentDescription = "App Logo",
-                    modifier = Modifier
-                        .size(32.dp)
-                        .clickable { onTempleItemClick() }
-                        .clip(RoundedCornerShape(10.dp))
-                )
-
-                Spacer(modifier = Modifier.width(8.dp))
-
-                Text(
-                    text = LocaleManager.getString("app_title", currentLang),
-                    style = MaterialTheme.typography.titleLarge.copy(
-                        fontWeight = FontWeight.Black,
-                        letterSpacing = 2.sp,
-                        color = textColor
-                    ),
-                    modifier = Modifier.clickable {
-                        CoroutineScope(Dispatchers.IO).launch {
-                            mainViewModel.testingDummyMusicCardMaker()
-                        }
-                    }
-                )
-            }
-
-            Text(
-                text = LocaleManager.getString("app_motto", currentLang),
-                style = MaterialTheme.typography.bodyMedium.copy(
-                    fontWeight = FontWeight.Medium,
-                    letterSpacing = 1.sp,
-                    color = textColor.copy(alpha = 0.90f)
-                ),
-                modifier = Modifier
-                    .padding(top = 4.dp)
-                    .clickable {
-                        CoroutineScope(Dispatchers.IO).launch {
-                            mainViewModel.testingDummyRasiPalanCardMaker()
-                        }
-                    }
-            )
-        }
     }
 }
 
@@ -777,9 +660,11 @@ fun TitleCard(
                     modifier = Modifier
                         .size(32.dp)
                         .clickable {
-                            // create a random song
-                            //mainViewModel.testingDummy()
-                            onTempleItemClick()
+                            if ( Constants.PAYING_CUSTOMER) {
+
+                                //temple map
+                                onTempleItemClick()
+                            }
                         }
                         .clip(CircleShape) // Makes the logo circular
                 )
@@ -795,30 +680,30 @@ fun TitleCard(
                         color = textColor
                     ),
                     modifier = Modifier.clickable {
-                        // todo temp quick place for new feature test
-                        CoroutineScope(Dispatchers.IO).launch {
-                            //val preferencesManager = PreferencesManager(appContext)
-                            mainViewModel.testingDummyRatingCardMaker()
+                        if ( Constants.PAYING_CUSTOMER) {
+                            // todo temp quick place for new feature test
+                            CoroutineScope(Dispatchers.IO).launch {
+                                mainViewModel.testingDummyTitle()
+                            }
                         }
-
                     }
                 )
             }
 
             Text(
                 text = LocaleManager.getString("app_motto", currentLang),
-                style = MaterialTheme.typography.bodyMedium.copy(
+                style = MaterialTheme.typography.bodySmall.copy(
                     fontWeight = FontWeight.Medium,
                     letterSpacing = 1.sp,
                     color = textColor.copy(alpha = 0.85f)
                 ),
                 modifier = Modifier.padding(top = 4.dp)
-                            .clickable {
-                            // todo temp quick place for new feature test
-                            CoroutineScope(Dispatchers.IO).launch {
-                                mainViewModel.testingDummyRasiPalanCardMaker()
-                            }
-                }
+                    .clickable {
+                        // todo temp quick place for new feature test
+                        CoroutineScope(Dispatchers.IO).launch {
+                            mainViewModel.testingDummyMotto()
+                        }
+                    }
             )
         }
     }
@@ -835,6 +720,36 @@ fun DismissibleCardContainer(
 ) {
     var isVisible by remember { mutableStateOf(false) }
     val coroutineScope = androidx.compose.runtime.rememberCoroutineScope()
+//    val context = LocalContext.current  // HERE, outside LaunchedEffect
+    var bottomToastShown by remember(card.id) {
+        mutableStateOf(false)
+    }
+    val cardScrollState = rememberScrollState()
+
+    LaunchedEffect(cardScrollState) {
+        if (card.type !in setOf(
+                CardType.RASI_PALAN,
+                CardType.DAILY_CALENDAR,
+                CardType.TODAYS_DHARMA
+            )
+        ) return@LaunchedEffect
+
+        snapshotFlow { cardScrollState.isScrollInProgress &&
+                cardScrollState.value >= cardScrollState.maxValue }
+            .collect { atBottom ->
+                if (atBottom && !bottomToastShown) {
+                    bottomToastShown = true
+                    // USER HAS REACHED THE BOTTOM OF THIS CARD
+                    val loggingKey = "scrolled to end of " + (card.type).toString().lowercase()
+//                    Toast.makeText(context, loggingKey, Toast.LENGTH_SHORT).show()
+                    // todo , will reintroduce later
+                    //                    FirebaseAppAnalytics.logCardLiked(
+//                        card.type.toString().lowercase(),
+//                        loggingKey // contains current dt
+//                    )
+                }
+            }
+    }
 
     LaunchedEffect(Unit) {
         isVisible = true
@@ -849,13 +764,30 @@ fun DismissibleCardContainer(
         CommonFunctions.formatCardTimestamp(card.expiryTime)
     }
 
-    val animDuration = 2200
-    val dismissDelay = (animDuration + 1300).toLong()
+    val animDuration = 1200
+    val dismissDelay = (animDuration + 700).toLong()
 
     AnimatedVisibility(
         visible = isVisible,
-        enter = fadeIn(animationSpec = tween(1000)),
-        exit = fadeOut(animationSpec = tween(animDuration)) +
+
+        // Card entrance: gentle fade + slight upward movement.
+        enter = fadeIn(
+            animationSpec = tween(
+                durationMillis = 350,
+                easing = FastOutSlowInEasing
+            )
+        ) + slideInVertically(
+            animationSpec = tween(
+                durationMillis = 350,
+                easing = FastOutSlowInEasing
+            ),
+            initialOffsetY = { it / 12 }
+        ),
+
+        // Preserve your original dismissal animation.
+        exit = fadeOut(
+            animationSpec = tween(animDuration)
+        ) +
                 scaleOut(
                     targetScale = 0.80f,
                     animationSpec = tween(animDuration)
@@ -864,14 +796,55 @@ fun DismissibleCardContainer(
                     animationSpec = tween(animDuration)
                 )
     ) {
+//   option 1 - soft glow
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .heightIn(max = 450.dp)
+                .heightIn(
+                    min = if (card.type == CardType.QUIZ) 700.dp else 0.dp,
+                    max = when (card.type) {
+                        CardType.TODAYS_DHARMA -> 650.dp
+                        CardType.QUIZ -> 700.dp
+                        CardType.RASI_PALAN -> 550.dp
+                        CardType.GREETING -> 650.dp
+                        CardType.DAILY_CALENDAR -> 700.dp
+                        else -> 450.dp
+                    }
+                )
+//                .heightIn(
+//                    max = when (card.type) {
+//                        CardType.TODAYS_DHARMA -> 650.dp
+//                        CardType.QUIZ -> 700.dp
+//                        CardType.RASI_PALAN -> 550.dp
+//                        CardType.GREETING -> 650.dp
+//                        CardType.DAILY_CALENDAR -> 700.dp
+//                        else -> 450.dp
+//                    }
+//                )
                 .clip(RoundedCornerShape(16.dp))
                 .background(Color.Black.copy(alpha = 0.30f))
-                .padding(horizontal = 16.dp, vertical = 4.dp)
-        ) {
+                // 🌟 Add Radial Glowing Core effect right here:
+                .drawWithCache {
+                    // Anchor the radial glow near the top-right corner using current size
+                    val glowCenter = Offset(x = size.width * 0.45f, y = size.height * 0.85f)
+                    val glowRadius = size.maxDimension * 0.7f
+
+                    val auraGradient = Brush.radialGradient(
+                        colors = listOf(
+                            textColor.copy(alpha = 0.23f), // Subtle radial glow matching text/accent color
+                            Color.Transparent
+                        ),
+                        center = glowCenter,
+                        radius = glowRadius
+                    )
+                    onDrawBehind {
+                        drawRect(brush = auraGradient)
+                    }
+                }
+                .padding(horizontal = 8.dp, vertical = 4.dp)
+        )
+        {
+
             Column(
                 modifier = Modifier.fillMaxWidth()
             ) {
@@ -1013,7 +986,7 @@ fun DismissibleCardContainer(
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .verticalScroll(rememberScrollState())
+                        .verticalScroll(cardScrollState)
                 ) {
                     content()
                 }
@@ -1180,7 +1153,7 @@ fun UserSetupDialog(
                 ) {
                     OutlinedTextField(
                         // 🔑 Displays selected Rasi using local dialogLang
-                        value = PanchangaAttr.rasiName(selectedRasi, selectedLang),
+                        value = HinduCalendarAttr.rasiName(selectedRasi, selectedLang),
                         onValueChange = {},
                         readOnly = true,
                         label = {
@@ -1217,7 +1190,7 @@ fun UserSetupDialog(
                             DropdownMenuItem(
                                 text = {
                                     Text(
-                                        text = PanchangaAttr.rasiName(rasiOption, selectedLang),
+                                        text = HinduCalendarAttr.rasiName(rasiOption, selectedLang),
                                         style = MaterialTheme.typography.bodyLarge
                                     )
                                 },

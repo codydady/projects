@@ -251,7 +251,6 @@ fun RequestHelpCardContent(
                             *Requirement*: $requirement
                             ---------------
                             From: ${customerInfo?.name}
-                            Phone: ${customerInfo?.phone}
                         """.trimIndent()
 
                         WhatsAppUtils.apply {

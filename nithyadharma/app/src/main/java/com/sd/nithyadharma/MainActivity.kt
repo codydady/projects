@@ -1,6 +1,7 @@
 package com.sd.nithyadharma
 
 import android.Manifest
+import android.app.AlertDialog
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
@@ -34,29 +35,71 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.google.android.play.core.appupdate.AppUpdateManager
+import com.google.android.play.core.appupdate.AppUpdateManagerFactory
+import com.google.android.play.core.appupdate.AppUpdateOptions
+import com.google.android.play.core.install.InstallStateUpdatedListener
+import com.google.android.play.core.install.model.AppUpdateType
+import com.google.android.play.core.install.model.InstallStatus
+import com.google.android.play.core.install.model.UpdateAvailability
 import com.google.firebase.messaging.FirebaseMessaging
 import com.sd.nithyadharma.model.MainViewModel
 import com.sd.nithyadharma.screen.FloatingNavMenu
 import com.sd.nithyadharma.screen.MainScreen
+import com.sd.nithyadharma.screen.NavMenuProvider
 import com.sd.nithyadharma.screen.TempleMapScreen
 import com.sd.nithyadharma.ui.theme.NithyaDharmaTheme
 import com.sd.nithyadharma.util.AlarmSlotNotificationHelpers.addRasiPalanCard
+import com.sd.nithyadharma.util.FirebaseAppAnalytics
 import com.sd.nithyadharma.util.LocalAppLanguage
+import com.sd.nithyadharma.util.MorningBriefingHelper
+import com.sd.nithyadharma.util.ObservanceRepository
 import com.sd.nithyadharma.util.PreferencesManager
 import com.sd.nithyadharma.util.SlotManager
+import com.sd.nithyadharma.util.TTSManager
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import java.time.LocalDate
 
 class MainActivity : ComponentActivity() {
 
-    private val preferencesManager: PreferencesManager
-        get() = (application as NithyaDharmaApp).preferencesManager
+    companion object {
+        private const val TAG = "MainActivity"
+    }
 
-    // 🔑 Instantiate MainViewModel tied to Activity lifecycle
+    private lateinit var appUpdateManager: AppUpdateManager
+    private var updateReadyDialog: AlertDialog? = null
+
+    private val updateLauncher =
+        registerForActivityResult(
+            ActivityResultContracts.StartIntentSenderForResult()
+        ) { result ->
+            if (result.resultCode != RESULT_OK) {
+                Log.d("AppUpdate", "User cancelled or update flow failed: resultCode=${result.resultCode}")
+            }
+        }
+
+    private val installStateUpdatedListener =
+        InstallStateUpdatedListener { state ->
+            if (state.installStatus() == InstallStatus.DOWNLOADED) {
+                showUpdateReadyDialog()
+            }
+        }
+
+    private val ndApp: NithyaDharmaApp
+        get() = (application as? NithyaDharmaApp) ?: NithyaDharmaApp.instance
+
+    private val preferencesManager: PreferencesManager
+        get() = ndApp.preferencesManager
+
+    private val observanceRepository: ObservanceRepository
+        get() = ndApp.observanceRepository
+
     private val mainViewModel: MainViewModel by viewModels {
         object : ViewModelProvider.Factory {
             override fun <T : ViewModel> create(modelClass: Class<T>): T {
                 @Suppress("UNCHECKED_CAST")
-                return MainViewModel(preferencesManager) as T
+                return MainViewModel(preferencesManager, observanceRepository) as T
             }
         }
     }
@@ -65,27 +108,43 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        // 1. Put FCM subscription HERE (Outside setContent, inside onCreate)
-        FirebaseMessaging.getInstance().subscribeToTopic("updates")  // given in
-            .addOnCompleteListener { task ->
-                if (task.isSuccessful) {
-                    Log.d("FCM", "Subscribed to updates topic successfully")
-                } else {
-                    Log.e("FCM", "Topic subscription failed", task.exception)
-                }
-            }
+        appUpdateManager = AppUpdateManagerFactory.create(applicationContext)
+        appUpdateManager.registerListener(installStateUpdatedListener)
 
-        // 2. setContent is strictly for rendering Jetpack Compose UI components
+        try {
+            FirebaseMessaging.getInstance().subscribeToTopic("updates")
+                .addOnCompleteListener { task ->
+                    if (task.isSuccessful) {
+                        Log.d("FCM", "Subscribed to updates topic successfully")
+                    } else {
+                        Log.e("FCM", "Topic subscription failed", task.exception)
+                    }
+                }
+        } catch (e: Exception) {
+            Log.e("FCM", "Error initiating topic subscription", e)
+        }
+
         setContent {
             val lifecycleOwner = LocalLifecycleOwner.current
 
-            // Base 2: App Resume Observer
-            // Runs when coming back from background / switching back from other apps
             DisposableEffect(lifecycleOwner) {
                 val observer = LifecycleEventObserver { _, event ->
                     if (event == Lifecycle.Event.ON_RESUME) {
-                        mainViewModel.purgeExpiredCards() // any cards that got cleared due to expiry
-                        SlotManager.refreshSlot()         // to change colors
+
+                        // Refresh Daily Calendar if the local date has changed
+                        mainViewModel.onAppResumed()
+
+                        try {
+                            mainViewModel.purgeExpiredCards()
+                        } catch (e: Exception) {
+                            Log.e(TAG, "Error purging expired cards on resume", e)
+                        }
+                        try {
+                            SlotManager.refreshSlot()
+                        } catch (e: Exception) {
+                            Log.e(TAG, "Error refreshing slot on resume", e)
+                        }
+                        checkDownloadedFlexibleUpdate()
                     }
                 }
 
@@ -102,7 +161,11 @@ class MainActivity : ComponentActivity() {
                 if (isGranted) {
                     Log.d("Permission", "POST_NOTIFICATIONS permission granted.")
                 } else {
-                    Toast.makeText(this@MainActivity, "Notifications disabled. Please enable in settings.", Toast.LENGTH_LONG).show()
+                    Toast.makeText(
+                        this@MainActivity,
+                        "Notifications disabled. Please enable in settings.",
+                        Toast.LENGTH_LONG
+                    ).show()
                 }
             }
 
@@ -123,12 +186,8 @@ class MainActivity : ComponentActivity() {
             val navController = rememberNavController()
             val coroutineScope = rememberCoroutineScope()
 
-            // 🔑 2. Provide currentlanguage to the ENTIRE Compose Tree
             CompositionLocalProvider(LocalAppLanguage provides currentLang) {
                 NithyaDharmaTheme {
-                    val scope = rememberCoroutineScope()
-
-                    // Helper function for navigation (Kept intact for FloatingNavMenu)
                     fun navigateToRoute(route: String) {
                         if (route == "main") {
                             navController.popBackStack("main", inclusive = false)
@@ -141,7 +200,40 @@ class MainActivity : ComponentActivity() {
                         }
                     }
 
-                    // Root Box contains BOTH NavHost and FloatingNavMenu
+                    val addRasiPalanAction: () -> Unit = {
+                        coroutineScope.launch {
+                            addRasiPalanCard(applicationContext, preferencesManager)
+                        }
+                    }
+
+                    val readMorningBriefingAction: () -> Unit = {
+                        coroutineScope.launch {
+                            val customerInfo = preferencesManager.getCustomerInfo().first()
+                            MorningBriefingHelper.toggle(
+                                calendar = mainViewModel.dailyCalendar.value,
+                                lang = currentLang,
+                                referenceDate = mainViewModel.dailyCalendar.value?.calcDttm?.toLocalDate() ?: LocalDate.now(),
+                                userName = customerInfo.name.orEmpty(),
+                                userRasi = customerInfo.rasi,
+                                isSpeaking = { TTSManager.isSpeaking() },
+                                stopSpeaking = { TTSManager.stop() },
+                                speakText = { text, language -> TTSManager.speak(text,language) }
+                            )
+                        }
+                    }
+
+                    val navMenuConfiguration = remember(currentLang) {
+                        NavMenuProvider.createConfiguration(currentLang, addRasiPalanAction, readMorningBriefingAction)
+                    }
+
+                    val handleNavMenuItemClick = remember(currentLang, navController) {
+                        NavMenuProvider.createClickHandler(
+                            context = this@MainActivity,
+                            onNavigate = { route -> navigateToRoute(route) },
+                            onPushCard = { card -> mainViewModel.saveAndAddCard(card) }
+                        )
+                    }
+
                     Box(modifier = Modifier.fillMaxSize()) {
                         NavHost(
                             navController = navController,
@@ -149,44 +241,107 @@ class MainActivity : ComponentActivity() {
                             modifier = Modifier.fillMaxSize()
                         ) {
                             composable("main") {
-
-                                // logs too many times.commenting out for now
-//                                FirebaseAppAnalytics.logScreenView("MainScreen")
-
-                                // 🔑 Updated MainScreen call driven by ViewModel State
                                 MainScreen(
                                     mainViewModel = mainViewModel,
-                                    onSaveUserSetup = { newName, rasi, language -> mainViewModel.updateCustomerNameRasiLanguage(newName, rasi, language) }, // 👈 Saves both Name and Rasi via ViewModel
+                                    onSaveUserSetup = { newName, rasi, language ->
+                                        mainViewModel.updateCustomerNameRasiLanguage(newName, rasi, language)
+                                    },
                                     onDismissCard = { cardId -> mainViewModel.dismissAndRemoveCard(cardId) },
                                     onTogglePinCard = { cardId -> mainViewModel.togglePinCard(cardId) },
                                     onSlotColorChanged = { primaryColor -> activeCardColor = primaryColor },
-                                    onTempleItemClick = { navController.navigate("templeLocator") }
+                                    onTempleItemClick = { navController.navigate("templeLocator") },
+                                    navMenuConfiguration = navMenuConfiguration,
+                                    onQuickActionClick = handleNavMenuItemClick,
+                                    onReadMorningBriefing = readMorningBriefingAction
                                 )
-                            } // main screen nav ends
+                            }
                             composable("templeLocator") {
                                 TempleMapScreen(
-                                    onBackClick = { navController.popBackStack() })
+                                    onBackClick = { navController.popBackStack() }
+                                )
                             }
-                            // this alone is here, rest will be handled by FloatingNavMenu action calls
                         }
 
-                        // Layer 2: FloatingNavMenu (Floats over screen stack)
                         FloatingNavMenu(
-                            onNavigate = { route -> navigateToRoute(route) },
-                            onPushCard = { card -> mainViewModel.saveAndAddCard(card)  },
-                            onAddRasiPalanCard = {
-                                coroutineScope.launch {
-                                    addRasiPalanCard(applicationContext,preferencesManager)
-                                }
-                            },
+                            menuConfiguration = navMenuConfiguration,
+                            onMenuItemClick = handleNavMenuItemClick,
                             cardColor = if (activeCardColor != Color.Unspecified) activeCardColor else Color.Black,
-                            onLanguageSelected = { newLang -> mainViewModel.setLanguage(newLang) } // 🟢 Pure MVVM!
+                            onLanguageSelected = { newLang ->
+                                mainViewModel.setLanguage(newLang)
+                            }
                         )
                     }
-                } // nithyadharma theme ends
-            } // CompositionLocalProvider ends
-        } // setContent ends
+                }
+            }
+        }
 
-    } // onCreate ends
+        checkForAppUpdate()
+    }
 
-} // class ends
+    private fun showUpdateReadyDialog() {
+        if (isFinishing || isDestroyed) return
+        if (updateReadyDialog?.isShowing == true) return
+
+        updateReadyDialog = AlertDialog.Builder(this)
+            .setTitle("Update ready")
+            .setMessage("A new version of Nithya Dharma has been downloaded. Restart the app to install it.")
+            .setPositiveButton("Restart") { _, _ ->
+                if (!isFinishing && !isDestroyed && ::appUpdateManager.isInitialized) {
+                    appUpdateManager.completeUpdate()
+                }
+            }
+            .setNegativeButton("Later", null)
+            .setCancelable(false)
+            .create()
+            .also { it.show() }
+    }
+
+    private fun checkDownloadedFlexibleUpdate() {
+        if (!::appUpdateManager.isInitialized) return
+        appUpdateManager.appUpdateInfo
+            .addOnSuccessListener { appUpdateInfo ->
+                if (appUpdateInfo.installStatus() == InstallStatus.DOWNLOADED) {
+                    showUpdateReadyDialog()
+                }
+            }
+            .addOnFailureListener { exception ->
+                Log.e("AppUpdate", "Failed checking downloaded update status", exception)
+            }
+    }
+
+    private fun checkForAppUpdate() {
+        if (!::appUpdateManager.isInitialized) return
+        appUpdateManager.appUpdateInfo
+            .addOnSuccessListener { appUpdateInfo ->
+                if (
+                    appUpdateInfo.updateAvailability() == UpdateAvailability.UPDATE_AVAILABLE &&
+                    appUpdateInfo.isUpdateTypeAllowed(AppUpdateType.FLEXIBLE) &&
+                    !isFinishing &&
+                    !isDestroyed
+                ) {
+                    val loggingKey = "updated app when android showed update dialog"
+                    FirebaseAppAnalytics.logCardLiked(
+                        "mainactivity",
+                        loggingKey
+                    )
+                    appUpdateManager.startUpdateFlowForResult(
+                        appUpdateInfo,
+                        updateLauncher,
+                        AppUpdateOptions.newBuilder(AppUpdateType.FLEXIBLE).build()
+                    )
+                }
+            }
+            .addOnFailureListener { exception ->
+                Log.e("AppUpdate", "Unable to check for updates", exception)
+            }
+    }
+
+    override fun onDestroy() {
+        updateReadyDialog?.dismiss()
+        updateReadyDialog = null
+        if (::appUpdateManager.isInitialized) {
+            appUpdateManager.unregisterListener(installStateUpdatedListener)
+        }
+        super.onDestroy()
+    }
+}

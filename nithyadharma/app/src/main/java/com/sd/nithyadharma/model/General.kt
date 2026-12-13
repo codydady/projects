@@ -5,18 +5,13 @@ import androidx.annotation.RawRes
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 import com.sd.nithyadharma.R
-import com.sd.nithyadharma.model.PanchangaAttr.Rasi
+import com.sd.nithyadharma.model.HinduCalendarAttr.Rasi
 import com.sd.nithyadharma.util.Constants
 import kotlinx.serialization.Serializable
 import java.time.LocalDateTime
 import java.time.LocalTime
-//
-//enum class NDLanguage(val displayName: String) {
-//    EN("English"),
-//    TA("தமிழ்"),
-//    KA("ಕನ್ನಡ"),
-//    HI("हिन्दी")
-//}
+import java.time.format.DateTimeFormatter
+
 enum class NDLanguage(
     val displayName: String,
     val shortName: String
@@ -26,15 +21,24 @@ enum class NDLanguage(
     KA("ಕನ್ನಡ", "ಕ"),               // Kannada short: "ಕ"
     HI("हिन्दी", "हि")              // Hindi short: "हि"
 }
-data class TimeRange(
-    val start: LocalDateTime,
-    val end: LocalDateTime
-)
 
 data class TimeWindow(
     val start: LocalTime,
     val end: LocalTime
-)
+) {
+    fun contains(time: LocalTime): Boolean {
+        return !time.isBefore(start) && !time.isAfter(end)
+    }
+
+    fun toDisplayString(): String {
+        return "${start.format(timeFormatter)} - ${end.format(timeFormatter)}"
+    }
+
+    companion object {
+        private val timeFormatter: DateTimeFormatter = DateTimeFormatter.ofPattern("h:mm a")
+    }
+}
+
 
 // for puja product order
 data class Product(
@@ -75,6 +79,12 @@ data class CustomerInfo(
     }
 }
 
+
+data class RasiScoreItem(
+    val rasi: Rasi,
+    val score: Int
+)
+
 // for daily schedule
 // todo , this must move to locale area folder or some utility class
 @Serializable
@@ -93,14 +103,15 @@ data class ScheduleItem(
 data class TempleItem(
     @PrimaryKey // Marks temple_id as the primary key for Room
     val temple_id: String, // Keeping the Int type for consistency with your current field
+    val dm: String?,
     val name: String,
     val deity: String,
     val latlong: String,
     val tags: String?,
     val place: String?,
     val weight: Int,
-    var visit_dt: String?, // Made nullable for "not visited" state, as requested
-    val marked: String?,
+    val nearby_town: String?,
+    val distance: Int?
 )
 
 // Data class to hold all timings together (optional but useful)

@@ -2,25 +2,29 @@ package com.sd.nithyadharma.util
 
 import android.content.Context
 import android.util.Log
-import com.sd.nithyadharma.model.PanchangaAttr
-import com.sd.nithyadharma.model.PanchangaAttr.DynamicPanchangam
-import com.sd.nithyadharma.model.PanchangaAttr.Karana
-import com.sd.nithyadharma.model.PanchangaAttr.Nakshatra
-import com.sd.nithyadharma.model.PanchangaAttr.Paksha
-import com.sd.nithyadharma.model.PanchangaAttr.Rasi
-import com.sd.nithyadharma.model.PanchangaAttr.StaticGulikaiKalamMap
-import com.sd.nithyadharma.model.PanchangaAttr.StaticPanchangam
-import com.sd.nithyadharma.model.PanchangaAttr.StaticRahuKalamMap
-import com.sd.nithyadharma.model.PanchangaAttr.StaticYamaGandamMap
-import com.sd.nithyadharma.model.PanchangaAttr.TamilMonth
-import com.sd.nithyadharma.model.PanchangaAttr.Thithi
-import com.sd.nithyadharma.model.PanchangaAttr.Vaara
-import com.sd.nithyadharma.model.PanchangaAttr.Yoga
-import com.sd.nithyadharma.model.PanchangaAttr.computeVaaraFromSunrise
-import com.sd.nithyadharma.model.PanchangaAttr.getGulikaiSegment
-import com.sd.nithyadharma.model.PanchangaAttr.getRahukalamSegment
-import com.sd.nithyadharma.model.PanchangaAttr.getYamakandamSegment
-import com.sd.nithyadharma.model.TimeRange
+import com.sd.nithyadharma.NithyaDharmaApp
+import com.sd.nithyadharma.model.HinduCalendarAttr
+import com.sd.nithyadharma.model.HinduCalendarAttr.Ayanam
+import com.sd.nithyadharma.model.HinduCalendarAttr.DetailedCalendarDay
+import com.sd.nithyadharma.model.HinduCalendarAttr.HinduCalendar
+import com.sd.nithyadharma.model.HinduCalendarAttr.Karana
+import com.sd.nithyadharma.model.HinduCalendarAttr.LunarMonth
+import com.sd.nithyadharma.model.HinduCalendarAttr.Nakshatra
+import com.sd.nithyadharma.model.HinduCalendarAttr.ObservanceAstronomy
+import com.sd.nithyadharma.model.HinduCalendarAttr.Paksha
+import com.sd.nithyadharma.model.HinduCalendarAttr.PanchangamInterval
+import com.sd.nithyadharma.model.HinduCalendarAttr.Rasi
+import com.sd.nithyadharma.model.HinduCalendarAttr.Ruthu
+import com.sd.nithyadharma.model.HinduCalendarAttr.Samvatsara
+import com.sd.nithyadharma.model.HinduCalendarAttr.StaticGowriNallaNeramMap
+import com.sd.nithyadharma.model.HinduCalendarAttr.StaticGulikaiKalamMap
+import com.sd.nithyadharma.model.HinduCalendarAttr.StaticRahuKalamMap
+import com.sd.nithyadharma.model.HinduCalendarAttr.StaticYamaGandamMap
+import com.sd.nithyadharma.model.HinduCalendarAttr.TamilMonth
+import com.sd.nithyadharma.model.HinduCalendarAttr.Thithi
+import com.sd.nithyadharma.model.HinduCalendarAttr.Vaara
+import com.sd.nithyadharma.model.HinduCalendarAttr.Yoga
+import com.sd.nithyadharma.model.HinduCalendarAttr.computeVaaraFromSunrise
 import com.sd.nithyadharma.model.TimeWindow
 import com.sd.nithyadharma.util.Constants.RASI_DEGREES_PER_SEGMENT
 import com.sd.nithyadharma.util.Constants.YOGA_DEGREES
@@ -37,7 +41,6 @@ import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalDateTime
-import java.time.LocalTime
 import kotlin.math.ceil
 import kotlin.math.floor
 import kotlin.math.roundToLong
@@ -296,14 +299,14 @@ private fun julianDayUtToLocalDttm(jdUt: Double): LocalDateTime {
     val millis = ((jdUt - 2440587.5) * 86400000.0).roundToLong()
 
     return Instant.ofEpochMilli(millis)
-        .atZone(Constants.INDIA_ZONE)
+        .atZone(Constants.userLocation.zoneId)
         .toLocalDateTime()
 }
 
 fun julianDayUt(dttm: LocalDateTime): Double {
 
     val currentUtc = dttm
-        .atZone(Constants.INDIA_ZONE)
+        .atZone(Constants.userLocation.zoneId)
         .withZoneSameInstant(Constants.UTC_ZONE)
 
     val hourDecimal =
@@ -353,95 +356,152 @@ object PanchangamCalculator {
         }
     }
 
-    // we need 2 kinds of details from ephemeris. one is that that doesnt change during the day like rahu kalam
-    // yama kandam etc and second is things like yoga, karana, nakshatra etc which might change during any
-    // part of the day. so we will make 2 functions to handle this.
-
     // todo, for future scaleup, geopos must come from a enum where i get user location
+    /* this new method for programmatically calculating sashti , kruthika etc
+            instead of relying on hindu calendar json.
+     */
+    suspend fun calculateObservanceAstronomy(
+        date: LocalDate
+    ): ObservanceAstronomy? = swissEphMutex.withLock {
 
-     suspend fun calculateStaticPanchangamDetails(currDttm: LocalDateTime): StaticPanchangam = swissEphMutex.withLock {
         if (!::swissEph.isInitialized) {
-            Log.e(TAG, "Swiss Ephemeris not initialized in calculatePanchangamInternal.")
-            return@withLock StaticPanchangam(
-                calcDttm = currDttm,
-                rahuKalam = null,
-                yamaGandam = null,
-                sunrise = null,
-                sunset = null,
-                vaara = Vaara.GURU,
-                gulikan = null,
-                nallaNeram = null
-            )
+            Log.e(TAG, "Swiss Ephemeris not initialized.")
+            return@withLock null
         }
 
-        val geopos = Constants.GEO_POS_CHENNAI
+        val startDateTime = date.atStartOfDay()
+        val endDateTime = date.plusDays(1).atStartOfDay()
 
-        // --- STEP 1: Set Topocentric Coordinates ---
-        // This is necessary to inform the library where the observer is.
-        swissEph.swe_set_topo(geopos[0], geopos[1], geopos[2])
+        val geopos = Constants.userLocation.getGeoPosition()
+
+        swissEph.swe_set_topo(
+            geopos[0],
+            geopos[1],
+            geopos[2]
+        )
+
+        val startJd = julianDayUt(startDateTime)
+        val endJd = julianDayUt(endDateTime)
+
+        // -------------------------------------------------
+        // TITHI INTERVALS
+        // -------------------------------------------------
+
+        val tithiIntervals = mutableListOf<PanchangamInterval>()
+
+        var jd = startJd
+        var guard = 0
+
+        while (jd < endJd && guard++ < 5) {
+
+            val moonLon = moonLongitudeDeg(jd, swissEph)
+            val sunLon = sunLongitudeDeg(jd, swissEph)
+
+            val phase = (moonLon - sunLon + 360.0) % 360.0
+            val tithiIndex = floor(phase / 12.0).toInt()
+
+            val intervalStart = findTithiStartTime(
+                jd,
+                tithiIndex,
+                swissEph
+            )
+
+            val intervalEnd = findTithiEndTime(
+                jd,
+                tithiIndex,
+                swissEph
+            )
+
+            tithiIntervals.add(
+                PanchangamInterval(
+                    index = tithiIndex,
+                    start = julianDayUtToLocalDttm(intervalStart),
+                    end = julianDayUtToLocalDttm(intervalEnd)
+                )
+            )
+            if (intervalEnd >= endJd) break
+            jd = intervalEnd + 0.000001
+        }
+
+        // -------------------------------------------------
+        // NAKSHATRA INTERVALS
+        // -------------------------------------------------
+
+        val nakshatraIntervals = mutableListOf<PanchangamInterval>()
+
+        jd = startJd
+        guard = 0
+
+        while (jd < endJd && guard++ < 5) {
+
+            val moonLon = moonLongitudeDeg(jd, swissEph)
+            val nakshatraIndex =
+                floor(moonLon / (360.0 / 27.0)).toInt()
+
+            val intervalStart = findNakshatraStartTime(
+                jd,
+                nakshatraIndex,
+                swissEph
+            )
+
+            val intervalEnd = findNakshatraEndTime(
+                jd,
+                swissEph
+            )
+
+            nakshatraIntervals.add(
+                PanchangamInterval(
+                    index = nakshatraIndex,
+                    start = julianDayUtToLocalDttm(intervalStart),
+                    end = julianDayUtToLocalDttm(intervalEnd)
+                )
+            )
+
+            if (intervalEnd >= endJd) break
+            jd = intervalEnd + 0.000001
+        }
+
+        // -------------------------------------------------
+        // SUNRISE / SUNSET / MOONRISE
+        // -------------------------------------------------
 
         val (sunriseJd, sunsetJd) = calculateSunriseSunset(
             swissEph,
-            currDttm.year,
-            currDttm.monthValue,
-            currDttm.dayOfMonth,
-            Constants.LATITUDE_CHENNAI,
-            Constants.LONGITUDE_CHENNAI
+            date.year,
+            date.monthValue,
+            date.dayOfMonth,
+            Constants.userLocation.latitude,
+            Constants.userLocation.longitude
         )
 
-        val sunriseLocal = julianDayUtToLocalDttm(sunriseJd)
-        val sunsetLocal = julianDayUtToLocalDttm(sunsetJd)
-
-        val vaara = computeVaaraFromSunrise(
-            now = currDttm,
-            sunrise = sunriseLocal
+        val moonriseJd = calculateMoonrise(
+            swissEph,
+            date,
+            geopos
         )
 
-        // for calculating nalla neram, we need more accurate yama , rahu and gulikai kalams based on sunrise
-        // was
-//        val (rahu, yama, gulikai) = calculateDynamicRahuYamaGulikai(sunriseLocal, sunsetLocal)
-        // now
-        val (rahu, yama, gulikai) = getRahuKaalamYamaGandamGulikaiPeriods(sunriseLocal, sunsetLocal, useDynamic = false)
-
-//        Log.d(TAG, "******calced r y g are : $rahu,  $yama,  $gulikai")
-
-        // todo , on jun 18,2026, i think this is not mature or correct
-         //  enough to be included but this must be conquered
-
-//        val nallaNeramWindows = getHighPrecisionNallaNeramWindows(
-//            currDttm = currDttm,
-//            sunrise = LocalTime.of(6, 0),  // Hardcoded 06:00 AM
-//            sunset = LocalTime.of(18, 0)   // Hardcoded 06:00 PM (18:00)
-//        )
-
-        var staticPanchangamForTheDay = StaticPanchangam(
-            calcDttm = currDttm,
-            sunrise = sunriseLocal,
-            sunset = sunsetLocal,
-            vaara = vaara,
-            rahuKalam = rahu,
-            yamaGandam = yama,
-            gulikan = gulikai,
-            nallaNeram = null //nallaNeramWindows
+        ObservanceAstronomy(
+            calculationTime = date.atTime(12, 5),
+            tithiIntervals = tithiIntervals,
+            nakshatraIntervals = nakshatraIntervals,
+            sunrise = julianDayUtToLocalDttm(sunriseJd),
+            sunset = julianDayUtToLocalDttm(sunsetJd),
+            moonrise = moonriseJd?.let(::julianDayUtToLocalDttm)
         )
-
-        return staticPanchangamForTheDay
     }
 
-    /* todo , we need a light and full version of the function as most
-        karana , yoga , end times etc  are not required for light version
-        which is used for next N days future panchangam
-        for future scaleup, geopos must come from a enum where i get user location
-    */
-    suspend fun calculateDynamicPanchangamDetails(currDttm: LocalDateTime,
-                                                  currentMode: Boolean): DynamicPanchangam = swissEphMutex.withLock {
+    suspend fun calculateHinduCalendarDetails(currDttm: LocalDateTime): HinduCalendar = swissEphMutex.withLock {
         // Ensure Swiss Ephemeris is initialized. (Should be called by initialize() first)
         if (!::swissEph.isInitialized) {
-            Log.e(TAG, "Swiss Ephemeris not initialized in calculateDynamicPanchangamDetails.")
-            return@withLock DynamicPanchangam(calcDttm = currDttm)
+            Log.e(TAG, "Swiss Ephemeris not initialized in calculateHinduCalendarDetails.")
+            return@withLock HinduCalendar(calcDttm = currDttm)
         }
 
-        val geopos = Constants.GEO_POS_CHENNAI
+        Log.d(
+            TAG,
+            "*********PANCHANGAM INPUT TIME = $currDttm"
+        )
+        val geopos = Constants.userLocation.getGeoPosition()
 
         val error = StringBuffer()
         val result = DoubleArray(6)
@@ -482,9 +542,35 @@ object PanchangamCalculator {
         val yogaEndTimeJulian = findYogaEndTime(julianDayUt(currDttm), swissEph)
         val yoga = Yoga.entries[safeYogaIndex]
 
+        // Ruthu and Ayanam calculation from sidereal Sun longitude
+
+        val sunRasiIndex = (sunLon / 30.0).toInt().coerceIn(0, 11)
+
+        // Every two consecutive solar Rasis form one Ruthu
+        val ruthu = Ruthu.entries[sunRasiIndex / 2]
+
+        // Uttarayanam: Makara through Mithuna
+        // Dakshinayanam: Kataka through Dhanus
+        val ayanam = if (sunRasiIndex >= 9 || sunRasiIndex <= 2) {
+            Ayanam.UTTARAYANAM
+        } else {
+            Ayanam.DAKSHINAYANAM
+        }
+
         // tamil month calculation
         val tamizhMonth = getTamilMonth(sunLon)
 
+        // for tamil date and year
+        val tamilCalendar = calculateTamilCalendar(
+            currDttm = currDttm,
+            sunLongitude = sunLon,
+            swe = swissEph
+        )
+
+        // Amanta lunar month based on preceding New Moon
+        val lunarMaasam = calculateLunarMaasam(julianDayUt(currDttm))
+
+        Log.d(TAG, "LUNAR_MONTH: $currDttm -> $lunarMaasam")
         // Karana Calculation (simplified for now, based on Thithi)
 
         val karanaIndex = floor(lunarPhase / 6.0).toInt()  // 0..59
@@ -533,84 +619,49 @@ object PanchangamCalculator {
             currDttm.year,
             currDttm.monthValue,
             currDttm.dayOfMonth,
-            Constants.LATITUDE_CHENNAI,
-            Constants.LONGITUDE_CHENNAI
+            Constants.userLocation.latitude,
+            Constants.userLocation.longitude
         )
 
         val sunriseLocal = julianDayUtToLocalDttm(sunriseJd)
         val sunsetLocal = julianDayUtToLocalDttm(sunsetJd)
 
         // vaara calculation - perhaps the easiest of yall
-
-        // the following is civil calendar vaara , simple as i said
-        // val vaara: String = currDttm.dayOfWeek.getDisplayName(TextStyle.FULL, Locale.getDefault())
-        // but for precise panchange calcs , vaara is from sunrise to sunset.
-
-        /*
-            imp why is 8 hours added makes next day what logic is it because
-            this calc happens from midnight or something and plus 8 is safe hours ?
-         */
-        val vaaraCalcTimeForMuhurtha =
-            if (currentMode) { // true means for now when the user is seeing
-                Log.i(TAG, "current day so callin vaara with $currDttm ")
-                currDttm
-            } else { // flase means future day
-                Log.i(TAG, "future day so callin vaara with $currDttm.plusHours(8) ")
-                currDttm.plusHours(8) // imp this would be midnight + 8 hours so proper vaara afer sunrise would be there
-            }
-
         val vaara = computeVaaraFromSunrise(
-            now = vaaraCalcTimeForMuhurtha,
+            now = currDttm,
             sunrise = sunriseLocal
         )
 
         // compute nalla neram windows
-        // todo , on jun 18,2026, i think this is not mature or correct
+        // todo , on nov 26,2026, i think this is not mature or correct
         //  enough to be included
 
-//        val nallaNeramWindows = getHighPrecisionNallaNeramWindows(currDttm ,
-//            sunriseLocal.toLocalTime(),
-//            sunsetLocal.toLocalTime()
-//        )
-        val nallaNeramWindows = null
+        val nallaNeramWindows = StaticGowriNallaNeramMap.getValue(currDttm.dayOfWeek)
+//        Log.d("NallaNeram", "${currDttm.dayOfWeek} windows: ${nallaNeramWindows}")
 
         // for calculating auspicious score, we need more accurate yama ,
         // rahu and gulikai kalams based on sunrise
-        // was
-//        val (rahuKalam, yamaGandam, gulikai) = calculateDynamicRahuYamaGulikai(sunriseLocal, sunsetLocal)
-
-        // now
-        val (rahuKalam, yamaGandam, gulikai) = getRahuKaalamYamaGandamGulikaiPeriods(sunriseLocal, sunsetLocal, useDynamic = false)
+        // todo now , sud also send properly args, this is a stop gap
+        val (rahuKalam, yamaGandam, gulikai) =
+            getRahuKaalamYamaGandamGulikaiPeriods(currDttm.dayOfWeek,
+                sunriseLocal, sunsetLocal, useDynamic = false)
 
         // calculate score based on panchangam parameters
 //        Log.i(TAG, "going to call calculateAuspiciousnessScore")
         //  if false , it is for futureday score calc so use only less args and new function
         val currentScore =
-            if (currentMode) {
-
-                calculateAuspiciousnessScore(
-                    thithi = thithi,
-                    nakshatra = nakshatra,
-                    yoga = yoga,
-                    karana = karana,
-                    vaara = vaara,
-                    rahuKalam = rahuKalam,
-                    yamaGandam = yamaGandam,
-                    nallaNeram = null, //nallaNeramWindows,
-                    gulikai = gulikai,
-                    currentDttm = currDttm, // passing it for rahu kalam , yama gandam calc and adjustment
-                    sunrise = sunriseLocal, // todo this aint great - for nalla neram calc
-                    sunset = sunsetLocal   // do
-                )
-
-            } else {
-
-                calculateFutureDayScore(
-                    thithi = thithi,
-                    nakshatra = nakshatra,
-                    vaara = vaara
-                )
-            }
+            calculateAuspiciousnessScore(
+                thithi = thithi,
+                nakshatra = nakshatra,
+                yoga = yoga,
+                karana = karana,
+                vaara = vaara,
+                rahuKalam = rahuKalam,
+                yamaGandam = yamaGandam,
+                nallaNeram = nallaNeramWindows,
+                gulikai = gulikai,
+                currentDttm = currDttm // passing it for rahu kalam , yama gandam calc and adjustment
+            )
 
         val thithiEndTime = julianDayUtToLocalDttm(tithiEndJd)
         val nakshatraEndTime = julianDayUtToLocalDttm(nakshatraEndTimeJulian)
@@ -620,14 +671,9 @@ object PanchangamCalculator {
 
         // on 28 jan,2026 12 noon, priyam found a bug, i dont include rahu kalam and yama gandam
         // end times in this tho they fall within this timeframe
-        val rahuKalamStartTime = rahuKalam.start
-        val rahuKalamEndTime = rahuKalam.end
-        val yamaGandamStartTime = yamaGandam.start
-        val yamaGandamEndTime = yamaGandam.end
-
-        // we set this back in object for the daily flow
-        var nextRefreshTime = getNextPanchangamRefreshTime(thithiEndTime, nakshatraEndTime, yogaEndTime, karanaEndTime,
-            rahuKalamStartTime, rahuKalamEndTime, yamaGandamStartTime, yamaGandamEndTime, nallaNeramWindows)
+        var nextRefreshTime = getNextPanchangamRefreshTime(currDttm.toLocalDate(),
+            thithiEndTime, nakshatraEndTime, yogaEndTime, karanaEndTime,
+            rahuKalam, yamaGandam, nallaNeramWindows)
 
         // find if it is a muhurtha day
         // for this the thithi and nakshatra should be the ones that are at the time of sunrise
@@ -638,7 +684,7 @@ object PanchangamCalculator {
         val sunriseThithi: Thithi
         val sunriseNakshatra: Nakshatra
 
-        with(PanchangaAttr) {
+        with(HinduCalendarAttr) {
 
             sunriseThithi =
                 if (thithiEndTime.isBefore(sunriseLocal))
@@ -661,12 +707,24 @@ object PanchangamCalculator {
             sunriseNakshatra
         )
 
-        var currentDynamicPanchangam = DynamicPanchangam(
+        val app = applicationContext as NithyaDharmaApp
+        val observances = app.observanceRepository.getObservances(
+            currDttm.toLocalDate()
+        )
+
+//        Log.d("NallaNeram 1", "${currDttm.dayOfWeek} windows: ${nallaNeramWindows}")
+
+        var currentHinduCalendar = HinduCalendar(
             calcDttm = currDttm,
             sunrise = sunriseLocal,
             sunset = sunsetLocal,
-            paksha = paksha,
+            tamilDay = tamilCalendar.tamilDay,
+            samvatsara = tamilCalendar.samvatsara,
+            ayanam = ayanam,
+            ruthu = ruthu,
             maasam = tamizhMonth,
+            lunarMaasam = lunarMaasam,
+            paksha = paksha,
             vaara = vaara,
             thithi = thithi,
             thithiEndTime = thithiEndTime,
@@ -680,13 +738,419 @@ object PanchangamCalculator {
             karanaEndTime = karanaEndTime,
             expiryDttm = nextRefreshTime,
             muhurthaDay = isMuhurthaDay,
-            score = currentScore
+            score = currentScore,
+            rahuKalam = rahuKalam,
+            yamaGandam = yamaGandam,
+            nallaNeram = nallaNeramWindows,
+            gulikai = gulikai,
+            observances = observances
         )
 
-        return currentDynamicPanchangam
+        return currentHinduCalendar
+
+    } // end of dynamic panchangam
+
+    private fun calculateLunarMaasam(currentJd: Double): LunarMonth? {
+
+        // Returns the normalized Sun-Moon angular separation.
+        // New Moon occurs when this angle crosses 360° -> 0°.
+        fun getLunarPhase(jd: Double): Double? {
+
+            val moonResult = DoubleArray(6)
+            val sunResult = DoubleArray(6)
+
+            val moonError = StringBuffer()
+            val sunError = StringBuffer()
+
+            val moonRet = swissEph.swe_calc_ut(
+                jd,
+                SweConst.SE_MOON,
+                SID_FLAGS,
+                moonResult,
+                moonError
+            )
+
+            if (moonRet < 0 || moonError.isNotEmpty()) return null
+
+            val sunRet = swissEph.swe_calc_ut(
+                jd,
+                SweConst.SE_SUN,
+                SID_FLAGS,
+                sunResult,
+                sunError
+            )
+
+            if (sunRet < 0 || sunError.isNotEmpty()) return null
+
+            return ((moonResult[0] - sunResult[0]) + 360.0) % 360.0
+        }
+
+        // Find the previous New Moon.
+        // Scan backwards in half-day steps.
+        var newerJd = currentJd
+        var newerPhase = getLunarPhase(newerJd) ?: return null
+
+        var olderJd = newerJd - 0.5
+        var olderPhase = getLunarPhase(olderJd) ?: return null
+
+        var found = false
+        var attempts = 0
+
+        while (attempts < 80) {
+
+            // Phase has crossed 360° -> 0° between these two points.
+            if (olderPhase > newerPhase + 180.0) {
+                found = true
+                break
+            }
+
+            newerJd = olderJd
+            newerPhase = olderPhase
+
+            olderJd -= 0.5
+            olderPhase = getLunarPhase(olderJd) ?: return null
+
+            attempts++
+        }
+
+        if (!found) {
+            Log.e(TAG, "Could not find preceding New Moon for JD=$currentJd")
+            return null
+        }
+
+        // Binary search for the exact New Moon.
+        // olderJd is before conjunction; newerJd is after conjunction.
+        var lowJd = olderJd
+        var highJd = newerJd
+
+        repeat(40) {
+
+            val midJd = (lowJd + highJd) / 2.0
+            val midPhase = getLunarPhase(midJd) ?: return null
+
+            if (midPhase > 180.0) {
+                lowJd = midJd
+            } else {
+                highJd = midJd
+            }
+        }
+
+        val newMoonJd = (lowJd + highJd) / 2.0
+
+        // Get sidereal Sun longitude at the New Moon.
+        val sunResult = DoubleArray(6)
+        val error = StringBuffer()
+
+        val ret = swissEph.swe_calc_ut(
+            newMoonJd,
+            SweConst.SE_SUN,
+            SID_FLAGS,
+            sunResult,
+            error
+        )
+
+        if (ret < 0 || error.isNotEmpty()) {
+            Log.e(TAG, "Sun calculation failed at New Moon: $error")
+            return null
+        }
+
+        val sunLonAtNewMoon = (sunResult[0] + 360.0) % 360.0
+        val sunRasiIndex = (sunLonAtNewMoon / 30.0).toInt()
+
+        // Amanta lunar month mapping:
+        // Pisces New Moon -> Chaitra
+        // Aries New Moon -> Vaishakha, and so on.
+        return when (sunRasiIndex) {
+            0 -> LunarMonth.VAISHAKHA
+            1 -> LunarMonth.JYESHTHA
+            2 -> LunarMonth.ASHADHA
+            3 -> LunarMonth.SHRAVANA
+            4 -> LunarMonth.BHADRAPADA
+            5 -> LunarMonth.ASHVINA
+            6 -> LunarMonth.KARTIKA
+            7 -> LunarMonth.MARGASHIRSHA
+            8 -> LunarMonth.PAUSHA
+            9 -> LunarMonth.MAGHA
+            10 -> LunarMonth.PHALGUNA
+            11 -> LunarMonth.CHAITRA
+            else -> null
+        }
     }
 
-    fun getTamilMonth(sunLongitude: Double): TamilMonth {
+    // ths creates next day or prev day observances and detailed calendar.
+    suspend fun calculateDetailedCalendarDay(
+        calcDate: LocalDate
+    ): DetailedCalendarDay? {
+
+        val zoneId = Constants.userLocation.zoneId
+        val today = LocalDate.now(zoneId)
+
+        // Today: calculate using the current time.
+        // Past/future dates: use 00:05 AM consistently.
+        val calculationTime = if (calcDate == today) {
+            LocalDateTime.now(zoneId)
+        } else {
+            calcDate.atTime(0, 5) // lets do midnight + 5 mins so we dont miss out any early nak/thithi change
+        }
+
+        val hinduCalendar =
+            calculateHinduCalendarDetails(currDttm = calculationTime)
+
+        val observance =
+            calculateObservanceAstronomy(calcDate)
+                ?: return null
+
+        return DetailedCalendarDay(
+            date = calcDate,
+            hinduCalendar = hinduCalendar,
+            observance = observance
+        )
+    }
+
+    fun calculateMoonrise(
+        swe: SwissEph,
+        date: LocalDate,
+        geopos: DoubleArray
+    ): Double? {
+
+        val jd = julianDayUt(date.atStartOfDay())
+
+        val moonrise = DblObj()
+        val serr = StringBuffer()
+
+        val ret = swe.swe_rise_trans(
+            jd,
+            SweConst.SE_MOON,
+            null,
+            SweConst.SEFLG_SWIEPH,
+            SweConst.SE_CALC_RISE,
+            geopos,
+            0.0,
+            0.0,
+            moonrise,
+            serr
+        )
+
+        if (ret < 0) {
+            Log.w(
+                "PanchangamCalculator",
+                "Moonrise unavailable for $date: $serr"
+            )
+            return null
+        }
+
+        val moonriseJd = moonrise.`val`
+
+        // Ensure the returned event belongs to the requested local date.
+        val moonriseLocal = julianDayUtToLocalDttm(moonriseJd)
+
+        return if (moonriseLocal.toLocalDate() == date) {
+            moonriseJd
+        } else {
+            null
+        }
+    }
+
+    fun findNakshatraStartTime(
+        jdNow: Double,
+        nakshatraIndex: Int,
+        swe: SwissEph
+    ): Double {
+
+        val nakDeg = 360.0 / 27.0
+
+        val currentLongitude = moonLongitudeDeg(jdNow, swe)
+
+        val targetDistance =
+            currentLongitude - (nakshatraIndex * nakDeg)
+
+        if (targetDistance <= 0.000001) {
+            return jdNow
+        }
+
+        var jdLow = jdNow - 0.5
+        var jdHigh = jdNow
+
+        // Find a lower Julian day before the Nakshatra boundary.
+        while (true) {
+            val longitude = moonLongitudeDeg(jdLow, swe)
+
+            val distance =
+                (currentLongitude - longitude + 360.0) % 360.0
+
+            if (distance >= targetDistance) break
+
+            jdLow -= 0.25
+        }
+
+        // Binary refinement.
+        repeat(40) {
+            val jdMid = (jdLow + jdHigh) / 2.0
+
+            val longitudeMid = moonLongitudeDeg(jdMid, swe)
+
+            val distanceMid =
+                (currentLongitude - longitudeMid + 360.0) % 360.0
+
+            if (distanceMid > targetDistance) {
+                jdLow = jdMid
+            } else {
+                jdHigh = jdMid
+            }
+        }
+
+        return (jdLow + jdHigh) / 2.0
+    }
+
+    fun findTithiStartTime(
+        jdNow: Double,
+        tithiIndex: Int,
+        swe: SwissEph
+    ): Double {
+
+        val currentPhase = lunarPhaseDeg(jdNow, swe)
+        val targetDistance = currentPhase - (tithiIndex * 12.0)
+
+        if (targetDistance <= 0.000001) {
+            return jdNow
+        }
+
+        var jdLow = jdNow - 0.5
+        var jdHigh = jdNow
+
+        // Find a lower Julian day before the Tithi boundary.
+        while (true) {
+            val phase = lunarPhaseDeg(jdLow, swe)
+            val distance = (currentPhase - phase + 360.0) % 360.0
+
+            if (distance >= targetDistance) break
+
+            jdLow -= 0.25
+        }
+
+        // Binary refinement.
+        repeat(40) {
+            val jdMid = (jdLow + jdHigh) / 2.0
+
+            val phaseMid = lunarPhaseDeg(jdMid, swe)
+            val distanceMid =
+                (currentPhase - phaseMid + 360.0) % 360.0
+
+            if (distanceMid > targetDistance) {
+                jdLow = jdMid
+            } else {
+                jdHigh = jdMid
+            }
+        }
+
+        return (jdLow + jdHigh) / 2.0
+    }
+
+    private data class TamilCalendarResult(
+        val tamilDay: Int,
+        val samvatsara: Samvatsara? = null,
+    )
+
+    private fun calculateTamilCalendar(
+        currDttm: LocalDateTime,
+        sunLongitude: Double,
+        swe: SwissEph
+    ): TamilCalendarResult {
+
+        val monthIndex = (sunLongitude / 30.0).toInt()
+        val monthStartLongitude = monthIndex * 30.0
+
+        // Find the previous solar ingress into this Tamil month.
+        val jdNow = julianDayUt(currDttm)
+
+        var jdLow = jdNow - 40.0
+        var jdHigh = jdNow
+
+        fun getSunLongitude(jd: Double): Double {
+            val result = DoubleArray(6)
+            val error = StringBuffer()
+
+            swe.swe_calc_ut(
+                jd,
+                SweConst.SE_SUN,
+                SID_FLAGS,
+                result,
+                error
+            )
+
+            if (error.isNotEmpty()) {
+                throw IllegalStateException("Sun calculation failed: $error")
+            }
+
+            return (result[0] + 360.0) % 360.0
+        }
+
+        fun relativeLongitude(jd: Double): Double {
+            return (
+                    getSunLongitude(jd) - monthStartLongitude + 360.0
+                    ) % 360.0
+        }
+
+        // Before ingress, the relative longitude is above 180 degrees.
+        // After ingress, it is below 180 degrees.
+        repeat(40) {
+            val jdMid = (jdLow + jdHigh) / 2.0
+
+            if (relativeLongitude(jdMid) > 180.0) {
+                jdLow = jdMid
+            } else {
+                jdHigh = jdMid
+            }
+        }
+
+        val ingressLocal = julianDayUtToLocalDttm(jdHigh)
+        val ingressDate = ingressLocal.toLocalDate()
+
+        // Tamil calendar day changes at sunrise.
+        val (sunriseJd, _) = calculateSunriseSunset(
+            swe,
+            ingressDate.year,
+            ingressDate.monthValue,
+            ingressDate.dayOfMonth,
+            Constants.userLocation.latitude,
+            Constants.userLocation.longitude
+        )
+
+        val ingressSunrise = julianDayUtToLocalDttm(sunriseJd)
+
+        val tamilMonthStartDate =
+            if (ingressLocal.isAfter(ingressSunrise)) {
+                ingressDate.plusDays(1)
+            } else {
+                ingressDate
+            }
+
+        val tamilDay =
+            java.time.temporal.ChronoUnit.DAYS.between(
+                tamilMonthStartDate,
+                currDttm.toLocalDate()
+            ).toInt() + 1
+
+        // Tamil year: Chithirai through Margazhi belong to
+        // the current Gregorian year; Thai through Panguni
+        // belong to the previous Gregorian year.
+        val tamilYear =
+            if (monthIndex >= 9) currDttm.year - 1
+            else currDttm.year
+
+        // 1987-88 = Prabhava (index 0)
+        val samvatsaraIndex =
+            Math.floorMod(tamilYear - 1987, 60)
+
+        val samvatsara = Samvatsara.entries[samvatsaraIndex]
+
+        return TamilCalendarResult(
+            tamilDay = tamilDay,
+            samvatsara = samvatsara
+        )
+    }
+
+    private fun getTamilMonth(sunLongitude: Double): TamilMonth {
 
         return when ((sunLongitude / 30.0).toInt()) {
             0 -> TamilMonth.CHITHIRAI
@@ -711,7 +1175,7 @@ object PanchangamCalculator {
         val moonRasiIndex = (moonLongitude / RASI_DEGREES_PER_SEGMENT).toInt() % 12
         val affectedJanmaRasiIndex = (moonRasiIndex - 7 + 12) % 12
         val affectedJanmaRasi = Rasi.entries.getOrElse(affectedJanmaRasiIndex) { Rasi.MESHA }
-        Log.d(TAG, "getChandrashtamaRasi AffectedJanmaRasi = $affectedJanmaRasi")
+//        Log.d(TAG, "getChandrashtamaRasi AffectedJanmaRasi = $affectedJanmaRasi")
 
         return affectedJanmaRasi
     }
@@ -738,110 +1202,46 @@ object PanchangamCalculator {
     //    Yoga → medium
     //    Karana → low
     //    Vaara → lowest
-
     private fun calculateAuspiciousnessScore(
         thithi: Thithi,
         nakshatra: Nakshatra,
         yoga: Yoga,
         karana: Karana,
         vaara: Vaara,
-        rahuKalam: TimeRange,
-        yamaGandam: TimeRange,
-        nallaNeram: List<TimeWindow>?,
-        gulikai: TimeRange, // todo use this as weall
-        currentDttm: LocalDateTime,
-        sunrise: LocalDateTime,
-        sunset: LocalDateTime
+        rahuKalam: TimeWindow,
+        yamaGandam: TimeWindow,
+        nallaNeram: List<TimeWindow>,
+        gulikai: TimeWindow,
+        currentDttm: LocalDateTime
     ): Int {
-        val dayOfWeek = currentDttm.dayOfWeek
-
-        Log.i(TAG, "calculateAuspiciousnessScore Inputs → Thithi: $thithi (${thithiScore(thithi)}), " +
-                "Nakshatra: $nakshatra (${nakshatraScore(nakshatra)}), Yoga: $yoga, " +
-                "Karana: $karana," + " Vaara: $vaara (${vaaraScore(vaara)}), " +
-                "CurrentTime: $currentDttm, DayOfWeek: $dayOfWeek")
-
         var score = 0.0
 
         score += thithiScore(thithi)
-
         score += nakshatraScore(nakshatra)
-
         score += yogaScore(yoga)
-
         score += karanaScore(karana)
-
         score += vaaraScore(vaara)
 
-//        val currentTime = currentDttm.toLocalTime()
-//        if (currentTime.let { current ->
-//                nallaNeram.any { current in it.start..it.end }
-//            }) {
-//            // Your code when it's Nalla Neram
-//            Log.d(TAG, "---nallaneram condition met, adding 15 marks")
-//            score += 15.0
-//        }
+        val currentTime = currentDttm.toLocalTime()
 
-        // ---- RAAHU KALAM AND YAMA GANDAM PENALTIES (−20 pts each) ----
-        Log.i(TAG, "Rahu Kalam range new "+rahuKalam.start+" -- " + rahuKalam.end)
-        if (currentDttm >= rahuKalam.start && currentDttm <= rahuKalam.end) {
+        // Optional bonus if you decide to re-enable Nalla Neram scoring:
+        // if (nallaNeram.orEmpty().any { it.contains(currentTime) }) {
+        //     score += 15.0
+        // }
+
+        if (rahuKalam.contains(currentTime)) {
             score -= 20.0
-            Log.i(TAG, "Rahu Kalam period active (${rahuKalam.start} – ${rahuKalam.end}). Score penalty: -20")
         }
 
-        if (!currentDttm.isBefore(yamaGandam.start) && !currentDttm.isAfter(yamaGandam.end)) {
+        if (yamaGandam.contains(currentTime)) {
             score -= 20.0
-            Log.i(TAG, "Yama Gandam condition met. Penalty applied.")
         }
 
-        if (!currentDttm.isBefore(gulikai.start) && !currentDttm.isAfter(gulikai.end)) {
+        if (gulikai.contains(currentTime)) {
             score -= 5.0
-            Log.i(TAG, "gulikai condition met. Penalty applied.")
-        }
-        Log.i(TAG, "Final Score: $score")
-
-        val finalScore = ceil(score).toInt().coerceIn(1, 100)
-
-        return finalScore
-    }
-
-
-    // adding a new functions wrapper for next n days worth of panchangam
-    // added date , 11 jun, 2026
-
-    suspend fun calculateFuturePanchangam(
-        days: Int,
-    ): List<Pair<StaticPanchangam, DynamicPanchangam>> {
-
-        val result = mutableListOf<Pair<StaticPanchangam, DynamicPanchangam>>()
-
-        // for this since the calculation is always from today, lets use this
-        //val today = LocalDate.now()
-        val startDate = LocalDate.now().plusDays(1)
-
-        repeat(days) { offset ->
-
-            //val date = today.plusDays(offset.toLong())
-            val date = startDate.plusDays(offset.toLong())
-
-            // day starts at midnight 1 mins so we can calc both naks
-            // if they fall on the same day which happens all time.
-            // same is true for thithi
-            val dayStart = date.atTime(0, 1)
-
-            val staticPanchangam =
-                calculateStaticPanchangamDetails(dayStart)
-
-            val sunrise = dayStart
-
-            val dynamicPanchangam =
-                calculateDynamicPanchangamDetails(sunrise, false) // false means use future score calc and such
-
-            result.add(
-                staticPanchangam to dynamicPanchangam
-            )
         }
 
-        return result
+        return ceil(score).toInt().coerceIn(1, 100)
     }
 
     fun isMuhurthaDay(
@@ -1231,204 +1631,119 @@ fun calculateSunriseSunset(
 }
 
 fun calculateStaticRahuYamaGulikai(
-    sunrise: LocalDateTime
-): Triple<TimeRange, TimeRange, TimeRange> {
-    val date = sunrise.toLocalDate()
-    val day = sunrise.dayOfWeek
-
-    // Helper to convert LocalTime range to LocalDateTime TimeRange
-    fun getStaticRange(map: Map<DayOfWeek, ClosedRange<LocalTime>>): TimeRange {
-        val range = map[day]!!
-        return TimeRange(
-            date.atTime(range.start),
-            date.atTime(range.endInclusive)
-        )
-    }
-
+    dayOfWeek: DayOfWeek
+): Triple<TimeWindow, TimeWindow, TimeWindow> {
     return Triple(
-        getStaticRange(StaticRahuKalamMap),
-        getStaticRange(StaticYamaGandamMap),
-        getStaticRange(StaticGulikaiKalamMap)
+        StaticRahuKalamMap.getValue(dayOfWeek),
+        StaticYamaGandamMap.getValue(dayOfWeek),
+        StaticGulikaiKalamMap.getValue(dayOfWeek)
     )
 }
 
 fun calculateDynamicRahuYamaGulikai(
     sunrise: LocalDateTime,
     sunset: LocalDateTime
-): Triple<TimeRange, TimeRange, TimeRange> {
+): Triple<TimeWindow, TimeWindow, TimeWindow> {
+    val rahuSegmentMap = mapOf(
+        DayOfWeek.SUNDAY to 8,
+        DayOfWeek.MONDAY to 2,
+        DayOfWeek.TUESDAY to 7,
+        DayOfWeek.WEDNESDAY to 5,
+        DayOfWeek.THURSDAY to 6,
+        DayOfWeek.FRIDAY to 4,
+        DayOfWeek.SATURDAY to 3
+    )
+
+    val yamaSegmentMap = mapOf(
+        DayOfWeek.SUNDAY to 5,
+        DayOfWeek.MONDAY to 4,
+        DayOfWeek.TUESDAY to 3,
+        DayOfWeek.WEDNESDAY to 2,
+        DayOfWeek.THURSDAY to 1,
+        DayOfWeek.FRIDAY to 7,
+        DayOfWeek.SATURDAY to 6
+    )
+
+    val gulikaiSegmentMap = mapOf(
+        DayOfWeek.SUNDAY to 6,
+        DayOfWeek.MONDAY to 5,
+        DayOfWeek.TUESDAY to 4,
+        DayOfWeek.WEDNESDAY to 3,
+        DayOfWeek.THURSDAY to 2,
+        DayOfWeek.FRIDAY to 1,
+        DayOfWeek.SATURDAY to 7
+    )
 
     val dayOfWeek = sunrise.dayOfWeek
+    val segmentMinutes = Duration.between(sunrise, sunset).toMinutes() / 8
 
-    val dayDurationMinutes = Duration.between(sunrise, sunset).toMinutes()
-
-    val segmentMinutes = dayDurationMinutes / 8
-
-    fun segmentToTimeRange(segmentIndex: Int): TimeRange {
-        val start = sunrise.plusMinutes(
-            (segmentIndex - 1) * segmentMinutes
-        )
+    fun segmentWindow(segmentMap: Map<DayOfWeek, Int>): TimeWindow {
+        val segmentIndex = segmentMap[dayOfWeek] ?: 1
+        val start = sunrise.plusMinutes((segmentIndex - 1) * segmentMinutes)
         val end = start.plusMinutes(segmentMinutes)
-        return TimeRange(start, end)
+        return TimeWindow(start.toLocalTime(), end.toLocalTime())
     }
 
-    val rahu = segmentToTimeRange(getRahukalamSegment(dayOfWeek))
-    val yama = segmentToTimeRange(getYamakandamSegment(dayOfWeek))
-    val gulikai = segmentToTimeRange(getGulikaiSegment(dayOfWeek))
-
-    return Triple(rahu, yama, gulikai)
+    return Triple(
+        segmentWindow(rahuSegmentMap),
+        segmentWindow(yamaSegmentMap),
+        segmentWindow(gulikaiSegmentMap)
+    )
 }
 
 fun getRahuKaalamYamaGandamGulikaiPeriods(
+    dayOfWeek: DayOfWeek,
     sunrise: LocalDateTime,
     sunset: LocalDateTime,
     useDynamic: Boolean
-): Triple<TimeRange, TimeRange, TimeRange> {
+): Triple<TimeWindow, TimeWindow, TimeWindow> {
     return if (useDynamic) {
         // Calls your original dynamic function
         calculateDynamicRahuYamaGulikai(sunrise, sunset)
     } else {
         // Calls the static mapping function
-        calculateStaticRahuYamaGulikai(sunrise)
-    }
-}
-
-enum class HoraPlanet { SATURN, JUPITER, MARS, SUN, VENUS, MERCURY, MOON }
-
-data class HoraWindow(val start: LocalTime, val end: LocalTime, val planet: HoraPlanet)
-
-// 1. Define the data structure blueprint
-data class AstronomicalSlotRule(
-    val segmentIndex: Int,
-    val fallbackSegmentIndex: Int? = null,
-    val requiresSolsticeAdjustment: Boolean = false
-)
-
-// todo , on jun 18,2026, i think this is not mature or correct enough to be included
-// so not calculating it until i am sure
-fun getHighPrecisionNallaNeramWindows(
-    currDttm: LocalDateTime,
-    sunrise: LocalTime,
-    sunset: LocalTime
-): List<TimeWindow> {
-
-    // 2. Define the structural priority map
-    val astronomicalGrid = mapOf(
-        DayOfWeek.SUNDAY    to listOf(AstronomicalSlotRule(2), AstronomicalSlotRule(7)),
-        DayOfWeek.MONDAY    to listOf(AstronomicalSlotRule(1), AstronomicalSlotRule(8)),
-        DayOfWeek.TUESDAY   to listOf(AstronomicalSlotRule(4, fallbackSegmentIndex = 2, requiresSolsticeAdjustment = true), AstronomicalSlotRule(8)),
-        DayOfWeek.WEDNESDAY to listOf(AstronomicalSlotRule(3), AstronomicalSlotRule(8)),
-        DayOfWeek.THURSDAY  to listOf(AstronomicalSlotRule(4), AstronomicalSlotRule(5)),
-        DayOfWeek.FRIDAY    to listOf(AstronomicalSlotRule(3), AstronomicalSlotRule(8)),
-        DayOfWeek.SATURDAY  to listOf(AstronomicalSlotRule(2), AstronomicalSlotRule(8))
-    )
-
-    // 1. Calculate the 12 Dynamic Daytime Horas
-    val dayLength = Duration.between(sunrise, sunset)
-    val horaWidth = dayLength.dividedBy(12)
-
-    // 2. Establish the Chaldean Hora Order sequence
-    val horaSequence = listOf(
-        HoraPlanet.SATURN, HoraPlanet.JUPITER, HoraPlanet.MARS,
-        HoraPlanet.SUN, HoraPlanet.VENUS, HoraPlanet.MERCURY, HoraPlanet.MOON
-    )
-
-    // 3. Determine the starting planet index based on the Day of the Week
-    val dayStartPlanetIndex = when (currDttm.dayOfWeek) {
-        DayOfWeek.SUNDAY    -> 3 // Sun
-        DayOfWeek.MONDAY    -> 6 // Moon
-        DayOfWeek.TUESDAY   -> 2 // Mars
-        DayOfWeek.WEDNESDAY -> 5 // Mercury
-        DayOfWeek.THURSDAY  -> 1 // Jupiter
-        DayOfWeek.FRIDAY    -> 4 // Venus
-        DayOfWeek.SATURDAY  -> 0 // Saturn
-        null -> 0
-    }
-
-    // 4. Build the complete daytime Hora timeline
-    val daytimeHoras = (0..11).map { index ->
-        val start = sunrise.plus(horaWidth.multipliedBy(index.toLong()))
-        val end = start.plus(horaWidth)
-        val planet = horaSequence[(dayStartPlanetIndex + index) % 7]
-        HoraWindow(start, end, planet)
-    }
-
-    // 5. Apply your custom Segment Priorities as the ultimate UI Filter
-    val rules = astronomicalGrid[currDttm.dayOfWeek] ?: return emptyList()
-    val isSolsticePeak = dayLength.toMinutes() > 740
-
-    return rules.map { rule ->
-        // Dynamically choose segment index based on solstice thresholds
-        val targetSegment = if (rule.requiresSolsticeAdjustment && isSolsticePeak && rule.fallbackSegmentIndex != null) {
-            rule.fallbackSegmentIndex
-        } else {
-            rule.segmentIndex
-        }
-
-        // Map the 8-segment index to an approximate target clock time
-        val standard8SegmentWidth = dayLength.dividedBy(8)
-        val targetTimeApprox = sunrise.plus(standard8SegmentWidth.multipliedBy((targetSegment - 1).toLong()))
-
-        // Find the absolute closest auspicious Hora running at that specific time
-        val matchedHora = daytimeHoras.minByOrNull { hora ->
-            Duration.between(hora.start, targetTimeApprox).abs().toMinutes()
-        } ?: daytimeHoras[0]
-
-        // Apply our proven 30-minute floor truncation filter for stable UI anchors
-        val displayStart = matchedHora.start //.floorToMinutes(30)
-        val displayEnd = displayStart.plusMinutes(60)
-
-        TimeWindow(displayStart, displayEnd)
+        calculateStaticRahuYamaGulikai(dayOfWeek)
     }
 }
 
 private fun getNextPanchangamRefreshTime(
-    thithiEndTime: LocalDateTime, nakshatraEndTime: LocalDateTime,
-    yogaEndTime: LocalDateTime, karanaEndTime: LocalDateTime,
-    rahuKalamStartTime: LocalDateTime, rahuKalamEndTime: LocalDateTime,
-    yamaGandamStartTime: LocalDateTime, yamaGandamEndTime: LocalDateTime,
-    nallaNeramWindows: Nothing?
+    calcDate: LocalDate,
+    thithiEndTime: LocalDateTime,
+    nakshatraEndTime: LocalDateTime,
+    yogaEndTime: LocalDateTime,
+    karanaEndTime: LocalDateTime,
+    rahuKalam: TimeWindow,
+    yamaGandam: TimeWindow,
+    nallaNeramWindows: List<TimeWindow>,
+    now: LocalDateTime = LocalDateTime.now(Constants.userLocation.zoneId)
 ): LocalDateTime {
 
-    val now = LocalDateTime.now()
-    val today = LocalDate.now()
-
-    /* todo - was before ignoring nalla neram - bring back if we find it
-        important dont delete the commented section
-            val nextChange = (listOfNotNull(
-                thithiEndTime,
-                nakshatraEndTime,
-                yogaEndTime,
-                karanaEndTime,
-                rahuKalamStartTime,
-                rahuKalamEndTime,
-                yamaGandamStartTime,
-                yamaGandamEndTime
-            ) + nallaNeramWindows.flatMap { window ->
-                listOf(
-                    LocalDateTime.of(today, window.start),
-                    LocalDateTime.of(today, window.end)
-                )
-            })
-                .filter { it.isAfter(now) }
-                .minOrNull()
-     */
-
-    // todo , since nalla neram logic aint good , discarding it for now , jun 18,26
-    val nextChange = ( listOfNotNull(
+    val baseTimes = listOfNotNull(
         thithiEndTime,
         nakshatraEndTime,
         yogaEndTime,
         karanaEndTime,
-        rahuKalamStartTime,
-        rahuKalamEndTime,
-        yamaGandamStartTime,
-        yamaGandamEndTime
-    ) )
+        calcDate.atTime(rahuKalam.start),
+        calcDate.atTime(rahuKalam.end),
+        calcDate.atTime(yamaGandam.start),
+        calcDate.atTime(yamaGandam.end)
+    )
+
+    // Keep Nalla Neram commented out just as you had it:
+    // val nallaTimes = nallaNeramWindows.flatMap { window ->
+    //     listOf(
+    //         calcDate.atTime(window.start),
+    //         calcDate.atTime(window.end)
+    //     )
+    // }
+
+    val nextChange = baseTimes
         .filter { it.isAfter(now) }
         .minOrNull()
 
-    // If nothing is upcoming, force refresh before next sunrise
-    val nextChangeDttm = nextChange ?: now.plusHours(23)
+    val fallbackNextRefresh = calcDate.plusDays(1).atTime(6, 0)
 
-    return nextChangeDttm
+    return nextChange
+        ?: fallbackNextRefresh.takeIf { it.isAfter(now) }
+        ?: now.plusHours(6)
 }

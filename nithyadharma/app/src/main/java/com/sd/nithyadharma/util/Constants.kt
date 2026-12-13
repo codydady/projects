@@ -2,6 +2,8 @@ package com.sd.nithyadharma.util
 
 import androidx.compose.ui.graphics.Color
 import com.sd.nithyadharma.R
+import com.sd.nithyadharma.model.LOCATION_PROFILES
+import com.sd.nithyadharma.model.NDLanguage
 import com.sd.nithyadharma.model.Product
 import java.time.ZoneId
 import java.time.ZoneOffset
@@ -11,21 +13,21 @@ object Constants {
 
     const val PAYING_CUSTOMER = false // stable version
 
-    const val APP_VERSION = 16  //required for about page
+    const val APP_VERSION = 17  //required for about page , changed on dec 12 for new version
 
-    val INDIA_ZONE = ZoneId.of("Asia/Kolkata")
+    val DEFAULT_APP_LANGUAGE = NDLanguage.TA
+
     val UTC_ZONE = ZoneOffset.UTC
 
     /* TODO , this geo pos area needs to be an enum where user
-         can enter his/her town to get accurate sunrise, sunet , panchanga data
+         can enter his/her town to get accurate sunrise, sunset , panchanga data
      */
 
-    // Chennai Coordinates (approximate, you might want more precise ones)
-    const val LATITUDE_CHENNAI = 13.0827 // North
-    const val LONGITUDE_CHENNAI = 80.2707 // East
-    const val ALTITUDE_CHENNAI = 7.0 // meters above sea level (approx)
+    val userLocation = LOCATION_PROFILES.getValue("IN-Chennai")
 
-    val GEO_POS_CHENNAI = doubleArrayOf(LONGITUDE_CHENNAI, LATITUDE_CHENNAI, ALTITUDE_CHENNAI)
+    const val DETAIL_CALENDAR_PRIOR_DAYS = 2
+    const val DETAIL_CALENDAR_CALC_DAYS = 7 // imp sud be 7
+    const val OBSERVANCE_CALC_DAYS = 40 // imp sud be 60 or so for hindu calendar list to work
 
     const val RADIUS_MILES = 3.0
     const val LOCATION_UPDATE_INTERVAL_MS = 300000L  // once every 5 minutes
@@ -40,8 +42,6 @@ object Constants {
 
     const val DEFAULT_MAP_ZOOM_LEVEL = 16.0
 
-    const val FUTURE_PANCHANGAM_CALCULATION_DAYS = 7
-
     val dttmFormatter = DateTimeFormatter.ofPattern("dd MMM yyyy  HH:mm")
 
     const val DEFAULT_ALERT_INTERVAL = 36
@@ -54,7 +54,6 @@ object Constants {
     const val NITHYADHARMA_BUSINESS_UPI = "templepages@upi"
 //    const val NITHYADHARMA_TRUST_UPI = "nithyadharma@upi"
 
-//    const val PANCHANGAM_REFRESH_INTERVAL = 60 * 60 * 1000L // one hour in milliseconds
 
     // card related constants
     val Ivory = Color(0xFFFFFFF0)
@@ -84,22 +83,22 @@ object Constants {
         {
             "slotId": "MORNING",
             "startTime": "07:20",
-            "endTime": "12:10",
+            "endTime": "13:09",
             "gradientColorHex2": "0xFF4D3319",
             "gradientColorHex1": "0xFFD2A679",
             "textColorHex": "0xFFFFF8DC"
         },
         {
             "slotId": "NOON",
-            "startTime": "12:10",
-            "endTime": "17:50",
+            "startTime": "13:09",
+            "endTime": "17:10",
             "gradientColorHex2": "0xFF5C0000",
             "gradientColorHex1": "0xFFFF5722",
             "textColorHex": "0xFFFFF8DC"
         },
         {
             "slotId": "EVENING",
-            "startTime": "17:50", 
+            "startTime": "17:10", 
             "endTime": "21:10",
             "gradientColorHex2": "0xFF4A148C",
             "gradientColorHex1": "0xFFCE93D8",
