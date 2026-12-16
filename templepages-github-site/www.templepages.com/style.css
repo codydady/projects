@@ -561,6 +561,7 @@ body.home-page {
     color: var(--tp-ink);
     font-family: "Lora", Georgia, serif;
     padding-top: var(--header-height, 76px);
+    overflow-x: hidden;
 }
 
 .home-page *, .home-page *::before, .home-page *::after { box-sizing: border-box; }
@@ -672,42 +673,46 @@ body.home-page {
 .home-page .cycle-showcase {
     position: relative;
     display: grid;
-    grid-template-columns: 400px minmax(0, 1fr);
+    grid-template-columns: minmax(240px, 320px) minmax(0, 1fr);
     align-items: center;
-    gap: 36px;
-    padding: 44px 0 42px;
-    min-height: 500px;
+    gap: 28px;
+    padding: 40px 0 38px;
+    min-height: 440px;
+    max-width: 100%;
+    overflow: hidden;
 }
 
 .home-page .cycle-wheel-column {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 14px;
+    gap: 12px;
+    min-width: 0;
+    max-width: 100%;
 }
 
 .home-page .cycle-wheel-unit {
     position: relative;
-    width: 380px;
-    height: 380px;
+    width: min(290px, 76vw);
+    height: min(290px, 76vw);
     margin: 0 auto;
     display: flex;
     align-items: center;
     justify-content: center;
 }
 
-/* Vibrant rotating aura behind the spoked wheel */
+/* Subtle rotating aura behind the spoked wheel */
 .home-page .cycle-wheel-halo {
     position: absolute;
-    inset: -18px;
+    inset: -14px;
     border-radius: 50%;
     background: conic-gradient(
         from 0deg,
-        rgba(224, 109, 83, 0.24),
-        rgba(229, 169, 60, 0.26),
-        rgba(43, 158, 143, 0.24),
-        rgba(200, 90, 124, 0.22),
-        rgba(224, 109, 83, 0.24)
+        rgba(224, 109, 83, 0.2),
+        rgba(229, 169, 60, 0.22),
+        rgba(43, 158, 143, 0.2),
+        rgba(200, 90, 124, 0.18),
+        rgba(224, 109, 83, 0.2)
     );
     filter: blur(14px);
     animation: tpHaloSpin 18s linear infinite;
@@ -722,9 +727,9 @@ body.home-page {
 
 .home-page .cycle-ground-track {
     position: absolute;
-    bottom: -10px;
-    left: 10px;
-    right: -32px;
+    bottom: -8px;
+    left: 6%;
+    right: 6%;
     height: 2px;
     background: linear-gradient(90deg, transparent, #e06d53 28%, #e5a93c 55%, #2b9e8f 80%, transparent);
     opacity: 0.7;
@@ -732,10 +737,10 @@ body.home-page {
 }
 
 .home-page .cycle-wheel-rotor {
-    width: 330px;
-    height: 330px;
+    width: 86%;
+    height: 86%;
     will-change: transform;
-    filter: drop-shadow(0 18px 28px rgba(24, 56, 45, 0.18));
+    filter: drop-shadow(0 14px 22px rgba(24, 56, 45, 0.15));
     z-index: 1;
 }
 
@@ -745,7 +750,7 @@ body.home-page {
     display: block;
 }
 
-/* Orbiting HTML sthala medallions with lively colorful accents */
+/* Orbiting HTML sthala medallions with fine-line borders and no heavy fill */
 .home-page .cycle-wheel-medallions {
     position: absolute;
     inset: 0;
@@ -756,13 +761,13 @@ body.home-page {
 
 .home-page .wheel-sthala-badge {
     position: absolute;
-    width: 36px;
-    height: 36px;
-    margin: -18px 0 0 -18px;
+    width: 34px;
+    height: 34px;
+    margin: -17px 0 0 -17px;
     border-radius: 50%;
     overflow: hidden;
-    background: #244d3d;
-    border: 2.5px solid #e5a93c;
+    background: transparent;
+    border: 1.25px solid #e5a93c;
     animation: tpMedallionPulse 3.6s ease-in-out infinite;
 }
 
@@ -782,23 +787,21 @@ body.home-page {
     display: block;
 }
 
-/* Fixed Center Hub Badge over the spinning spokes */
+/* Fixed Center Hub Badge over the spinning spokes (elegant line ring, no solid fill) */
 .home-page .cycle-hub-badge {
     position: absolute;
-    width: 96px;
-    height: 96px;
+    width: 88px;
+    height: 88px;
     border-radius: 50%;
-    background: radial-gradient(circle at 30% 25%, #2b9e8f, #244d3d 55%, #163329);
-    border: 2.5px solid #e5a93c;
-    box-shadow:
-        0 0 0 4px rgba(224, 109, 83, 0.2),
-        0 10px 24px rgba(20, 38, 29, 0.32),
-        inset 0 0 0 3px rgba(255, 253, 248, 0.18);
+    background: rgba(255, 253, 248, 0.88);
+    backdrop-filter: blur(4px);
+    border: 1.25px solid rgba(229, 169, 60, 0.85);
+    box-shadow: inset 0 0 0 1px rgba(224, 109, 83, 0.28);
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    color: #fffdf8;
+    color: var(--tp-green-deep);
     text-align: center;
     z-index: 3;
     pointer-events: none;
@@ -808,7 +811,7 @@ body.home-page {
 .home-page .cycle-hub-kicker {
     font: 700 0.48rem/1 Arial, sans-serif;
     letter-spacing: 0.16em;
-    color: #ffd173;
+    color: #b58a43;
     text-transform: uppercase;
     margin-bottom: 2px;
 }
@@ -816,13 +819,13 @@ body.home-page {
 .home-page .cycle-hub-num {
     font: 600 1.25rem/1 "Crimson Text", Georgia, serif;
     letter-spacing: 0.04em;
-    color: #fffdf8;
+    color: var(--tp-green-deep);
 }
 
 .home-page .cycle-hub-total {
     font: 600 0.5rem/1.2 Arial, sans-serif;
     letter-spacing: 0.14em;
-    color: rgba(255, 253, 248, 0.78);
+    color: var(--tp-muted);
     margin-top: 2px;
 }
 
@@ -860,7 +863,7 @@ body.home-page {
 
 .home-page .cycle-wheel-caption {
     text-align: center;
-    max-width: 320px;
+    max-width: 300px;
 }
 
 .home-page .cycle-wheel-caption-title {
@@ -878,6 +881,7 @@ body.home-page {
     margin-top: 3px;
 }
 
+/* Right: Rolling Folio Stage */
 .home-page .folio-stage {
     position: relative;
     min-width: 0;
@@ -892,29 +896,12 @@ body.home-page {
     width: 100%;
 }
 
-.home-page .cycle-controls-bar {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 100%;
-    gap: 16px;
-    margin-top: 16px;
-    padding: 0 4px;
-}
-
-/* Right: Rolling Folio Stage */
-/* .home-page .folio-stage {
-    position: relative;
-    min-width: 0;
-    width: 100%;
-    perspective: 1400px;
-} */
-
 .home-page .folio-sheet {
     position: relative;
     display: grid;
-    grid-template-columns: 310px minmax(0, 1fr);
-    min-height: 375px;
+    grid-template-columns: 270px minmax(0, 1fr);
+    min-height: 350px;
+    max-width: 100%;
     background: linear-gradient(145deg, #fffdf9 0%, #faf4e8 100%);
     border: 1px solid rgba(229, 169, 60, 0.55);
     border-radius: 14px;
@@ -959,7 +946,7 @@ body.home-page {
     position: relative;
     overflow: hidden;
     background: #e7decb;
-    min-height: 375px;
+    min-height: 350px;
 }
 
 .home-page .folio-photo-pane::after {
@@ -1143,19 +1130,21 @@ body.home-page {
     transform: translateX(4px);
 }
 
-/* .home-page .cycle-controls-bar {
+.home-page .cycle-controls-bar {
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    justify-content: center;
+    width: 100%;
     gap: 16px;
     margin-top: 16px;
     padding: 0 4px;
-} */
+}
 
 .home-page .cycle-buttons {
     display: flex;
     align-items: center;
-    gap: 10px;
+    justify-content: center;
+    gap: 12px;
 }
 
 .home-page .cycle-btn {
@@ -1256,12 +1245,11 @@ body.home-page {
    ========================================================================== */
 @media (max-width: 1100px) {
     .home-page .cycle-showcase {
-        grid-template-columns: 320px minmax(0, 1fr);
+        grid-template-columns: minmax(220px, 280px) minmax(0, 1fr);
         gap: 24px;
     }
-    .home-page .cycle-wheel-unit { width: 310px; height: 310px; }
-    .home-page .cycle-wheel-rotor { width: 270px; height: 270px; }
-    .home-page .folio-sheet { grid-template-columns: 240px minmax(0, 1fr); }
+    .home-page .cycle-wheel-unit { width: min(260px, 72vw); height: min(260px, 72vw); }
+    .home-page .folio-sheet { grid-template-columns: 230px minmax(0, 1fr); }
 }
 
 @media (max-width: 991.98px) {
@@ -1292,9 +1280,8 @@ body.home-page {
     .home-page .navbar-logo { width: 36px; height: 36px; }
     .home-page .menu-toggle { top: 11px; right: 16px; width: 40px; height: 40px; }
     .home-page .footer-section { padding-left: 17px; padding-right: 17px; }
-    .home-page .cycle-wheel-unit { width: 250px; height: 250px; }
-    .home-page .cycle-wheel-rotor { width: 215px; height: 215px; }
-    .home-page .cycle-hub-badge { width: 76px; height: 76px; }
+    .home-page .cycle-wheel-unit { width: 240px; height: 240px; }
+    .home-page .cycle-hub-badge { width: 72px; height: 72px; }
     .home-page .cycle-hub-num { font-size: 1.05rem; }
     .home-page .wheel-sthala-badge { width: 26px; height: 26px; margin: -13px 0 0 -13px; }
     .home-page .folio-sheet {
@@ -1311,7 +1298,7 @@ body.home-page {
     .home-page .folio-title { min-height: 0; }
     .home-page .folio-excerpt-box { min-height: 5.5em; height: auto; max-height: none; font-size: 0.9rem; }
     .home-page .section-heading { display: block; }
-    .home-page .section-note { text-align: left; margin-top: 9px; }
+    .home-page .section-note { text-align: left; white-space: normal; margin-left: 0; margin-right: 0; margin-top: 9px; }
     .home-page .action-buttons { right: 12px; bottom: 12px; }
     .home-page .action-text { display: none; }
 }
