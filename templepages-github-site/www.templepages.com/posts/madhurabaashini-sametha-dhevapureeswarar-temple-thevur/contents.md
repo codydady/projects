@@ -1,6 +1,6 @@
 <h5 style="text-align: center;">Madhurabaashini sametha Dhevapureeswarar temple , Thevur</h5>
 
-thevur is a small village 6 kms from keevalur which is on thiruvarur - nagappattinam road in nagappattinam district of tamir nadu. it is on the bus route from nagappattinam to thiruthuraippoondi via kachchanam.&nbsp; one can see the temple from the road.
+thevur is a small village 6 kms from keevalur which is on thiruvarur - nagappattinam road in nagappattinam district of tamir nadu. it is on the bus route from nagappattinam to thiruthuraippoondi via kachchanam. one can see the temple from the road.
 
 this temple is surrounded on 4 sides with local village deities which protect the village.
 about 8 kms from thevur is the famous sikkal singaravelar temple.

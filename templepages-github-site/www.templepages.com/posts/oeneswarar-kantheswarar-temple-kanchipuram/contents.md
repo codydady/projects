@@ -1,4 +1,4 @@
-Known in thevaram as oena - kaanthan - thali ,&nbsp; this is one of the 5 temples sung in thevaram in kancheepuram town itself . this can be reached by taking kancheepuram - arakkonam road , just after crossing sarva theertham , take a right to go to rice mill. then take another right to go to panju pettai electric sub station. temple is opposite to the station.
+Known in thevaram as oena - kaanthan - thali , this is one of the 5 temples sung in thevaram in kancheepuram town itself . this can be reached by taking kancheepuram - arakkonam road , just after crossing sarva theertham , take a right to go to rice mill. then take another right to go to panju pettai electric sub station. temple is opposite to the station.
 
 another way to reach is to go around the famous ekambareswarar temple , go to the north western corner of the temple and that road will lead directly to the electric sub station. that way the temple is only about a kilometer from ekambareswarar temple.
 

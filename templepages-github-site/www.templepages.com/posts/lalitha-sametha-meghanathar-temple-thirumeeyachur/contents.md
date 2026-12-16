@@ -7,7 +7,7 @@
 
 thirumeeyachur is 33 kilometres from kumbakonam and 18 kilometres from mayavaram. thirumeeyachur is 2 kilometres from peralam the nearest railway station.
 
-meganatha swamy temple&nbsp; is an ancient temple sung in thevaram by the saints sambandhar and appar during the sixth century. thirumeeyachur is the place where the very renowned and famous lalitha sahasranamam was born.
+meganatha swamy temple is an ancient temple sung in thevaram by the saints sambandhar and appar during the sixth century. thirumeeyachur is the place where the very renowned and famous lalitha sahasranamam was born.
 
 thirumeeyachur temple houses to two distinct sannidhis. the main lord is meghanathar with consort lalitaambika and there is another sannidhi to the right side of meghnathaswami called sakala bhuvaneswar. minnu meghalayal sametha sakala bhuvaneswar temple.
 

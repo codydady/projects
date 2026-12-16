@@ -83,7 +83,7 @@ The temple is around 26 kms from Thanjavur via Salaiyamangalam, on the route to 
 
 This place has seen four Yugas . Legend has it that Sri Subramania Swami Devasena's wedding invitation was sent to this place as per skanda Puranam.
 
-It is said that in earlier times, this place was surrounded by sugarcane forests, the Thirumeni of the Lord was found in the sugarcane forest, and the place readied.&nbsp;
+It is said that in earlier times, this place was surrounded by sugarcane forests, the Thirumeni of the Lord was found in the sugarcane forest, and the place readied.
 
 Two sages, one named Sankaracharya and the other named Vishnuswami, were arguing about the temple's tree. Sankaracharya believed that the tree was sugarcane, while Vishnuswami believed that it was nandivardhanam.The argument became so heated that the two sages decided to appeal to the god himself. The god appeared to them and said, "Let sugarcane be the tree , and place be called Venniyur." The two sages were overjoyed and agreed to end their argument. The god's name came to be known as Sri Karumbeswarar, and the temple came to be known as the Sri Karumbeswarar temple in Venniyur.
 

@@ -23,9 +23,9 @@ One of the 108 temples sung by aazhvars, thirunavaya is a very old temple dating
 
 The nine spiritually enlightened sons of 'hrishabha', the king of ayodhya, known as 'navayogis' (nine ascetics), were constant travelers. During their sojourn, they reached the confluence of the rivers 'bagmathi' and 'gantaki' (in present-day nepal) from where the eldest son, kavi, got a salagrama of vishnu.
 
-Salagramas are stones found in the gantaki river basin in nepal, with special marks like spirals, chakras, thread, etc. formed on them and considered as sacred with the presence of god vishnu.&nbsp;
+Salagramas are stones found in the gantaki river basin in nepal, with special marks like spirals, chakras, thread, etc. formed on them and considered as sacred with the presence of god vishnu.
 
-<em>"Install this salagrama at the most holy place for the welfare of mankind"</em>,&nbsp; kavi heard an 'asareeri' (the divine prompting voice).
+<em>"Install this salagrama at the most holy place for the welfare of mankind"</em>, kavi heard an 'asareeri' (the divine prompting voice).
 
 Kavi travelled all over india in search of the befitting place for the installation of the salagrama and placed it on the north bank of bharatappuzha at thirunavaya, where vishnu himself, whom the salagrama represented, had stayed during a 'yaga' conducted by brahma on the south bank.
 
@@ -41,6 +41,6 @@ This temple, <em>the navamukunda temple</em>, is one of the oldest vishnu temple
 
 There are five 'yajna's which are sacred to the hindus, and one of them is pithrutharpana (oblation), the prayers for the souls of the departed and rituals involving offering of food and water to the departed.
 
-Parasurama (one of the incarnations of vishnu) is believed to have come here to perform tharpanam (ritual offerings for the dead) for the souls of the thousands of kshatriyas he had killed.&nbsp;Because of this, tirunavaya is considered as one of the most sacred places for conducting rituals for the dead.
+Parasurama (one of the incarnations of vishnu) is believed to have come here to perform tharpanam (ritual offerings for the dead) for the souls of the thousands of kshatriyas he had killed.Because of this, tirunavaya is considered as one of the most sacred places for conducting rituals for the dead.
 
 Temple is open from 5 to 10.15 am and then from 5 to 7.15 pm.

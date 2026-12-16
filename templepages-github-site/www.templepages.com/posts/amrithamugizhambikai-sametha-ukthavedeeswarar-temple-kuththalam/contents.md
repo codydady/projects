@@ -1,6 +1,6 @@
 <strong>Location :</strong>
 
-Kutthalam is a small town located in kumbakonam - mayavaram bus road. This is not a place where there is a Kutralam waterfall. That is in Tirunelveli district.&nbsp; Kuththalam is the place where Uththala tree came from Devaloka with shiva. 10 km from Mayiladuthurai and 25 km from Kumbakonam.
+Kutthalam is a small town located in kumbakonam - mayavaram bus road. This is not a place where there is a Kutralam waterfall. That is in Tirunelveli district. Kuththalam is the place where Uththala tree came from Devaloka with shiva. 10 km from Mayiladuthurai and 25 km from Kumbakonam.
 
 <strong>Sthala puranam and temple information : (Detailed sthalapuram is available in Tamil below)</strong>
 

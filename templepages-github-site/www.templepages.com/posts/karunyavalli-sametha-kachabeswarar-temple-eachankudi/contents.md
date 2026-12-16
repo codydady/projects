@@ -2,7 +2,7 @@
 
 <strong>தல வரலாறு :</strong>
 
-சீரும் சிறப்புடைய புண்ணிய பூமியான நம் சோழ வள நாட்டின்கண் தென்கயிலாயம் என்று போற்றப்படும் திருவையாறு பஞ்சநதி ஷேத்திரத்திற்கு 6 கிலோமீட்டர்கள் கிழக்கே உள்ளது <strong>ஈச்சங்குடி</strong>.&nbsp; திருவையாறிலிருந்து சிவபெருமான் ப்ரணவ உபதேசத்திற்காக சுவாமிமலை செல்லும் வழியில் தனது அனைத்து பரிவாரங்களையும் ஒவ்வொன்றாக, முதலில் சந்திரனை திங்களூரிலும், பைரவரை பைரவர் கோவிலிலும், ஈஸ்வர கலையை ஈச்சங்குடியிலும், சோமர்களை சோமேஸ்வரத்திலும், வீரர்களை வீரமாங்குடியிலும், தேவர்களை தேவன்குடியிலும், நந்தீஸ்வரனை நந்தி மதகிலும், கணபதியை கணபதி அக்ரஹாரத்திலும், கவிகளை (குரங்குகள்) கபிஸ்தலத்திலும், உமையவளை உமையாள்புரத்திலும். தன் தலையில் உள்ள கங்கையை கங்காதரபுரத்திலும், விட்டுவிட்டு தான் மட்டும் சுவாமிமலைக்கு தனித்து சென்றதாக வரலாறு.
+சீரும் சிறப்புடைய புண்ணிய பூமியான நம் சோழ வள நாட்டின்கண் தென்கயிலாயம் என்று போற்றப்படும் திருவையாறு பஞ்சநதி ஷேத்திரத்திற்கு 6 கிலோமீட்டர்கள் கிழக்கே உள்ளது <strong>ஈச்சங்குடி</strong>. திருவையாறிலிருந்து சிவபெருமான் ப்ரணவ உபதேசத்திற்காக சுவாமிமலை செல்லும் வழியில் தனது அனைத்து பரிவாரங்களையும் ஒவ்வொன்றாக, முதலில் சந்திரனை திங்களூரிலும், பைரவரை பைரவர் கோவிலிலும், ஈஸ்வர கலையை ஈச்சங்குடியிலும், சோமர்களை சோமேஸ்வரத்திலும், வீரர்களை வீரமாங்குடியிலும், தேவர்களை தேவன்குடியிலும், நந்தீஸ்வரனை நந்தி மதகிலும், கணபதியை கணபதி அக்ரஹாரத்திலும், கவிகளை (குரங்குகள்) கபிஸ்தலத்திலும், உமையவளை உமையாள்புரத்திலும். தன் தலையில் உள்ள கங்கையை கங்காதரபுரத்திலும், விட்டுவிட்டு தான் மட்டும் சுவாமிமலைக்கு தனித்து சென்றதாக வரலாறு.
 
 <strong>பெயர் காரணம் :</strong>
 
@@ -16,11 +16,11 @@
 
 <strong>பரிகாரம் :</strong>
 
-இத்தலத்தில் இறைவன் கூர்மவதாரத்தால் (ஆமை) பூஜிக்கப்பட்ட பெருமையுடையதால் இத்திருத்தலம் வாஸ்து தோஷத்தை போக்கவல்லது.&nbsp; வாஸ்து சாஸ்திரத்துக்கு மீன் ஆமை என்பன முக்கியமானவை.
+இத்தலத்தில் இறைவன் கூர்மவதாரத்தால் (ஆமை) பூஜிக்கப்பட்ட பெருமையுடையதால் இத்திருத்தலம் வாஸ்து தோஷத்தை போக்கவல்லது. வாஸ்து சாஸ்திரத்துக்கு மீன் ஆமை என்பன முக்கியமானவை.
 
 <strong>சிறப்பு :</strong>
 
-காஞ்சி மஹாபெரியவரின் தாயார் மஹாலக்ஷ்மி அம்மாள் இவ்விறைவனை ஞானம் நிறைந்த குழந்தை வரமாக கேட்டு ஆராதனை செய்து வந்தார். அவருக்கு ஞானமும் அழகும் கொண்ட குழந்தை பிறந்தது, அவரே மகா பெரியவா என்று அழைக்கப்படும் சந்தரசேகரேந்திர சரஸ்வதி சுவாமிகள்.&nbsp;
+காஞ்சி மஹாபெரியவரின் தாயார் மஹாலக்ஷ்மி அம்மாள் இவ்விறைவனை ஞானம் நிறைந்த குழந்தை வரமாக கேட்டு ஆராதனை செய்து வந்தார். அவருக்கு ஞானமும் அழகும் கொண்ட குழந்தை பிறந்தது, அவரே மகா பெரியவா என்று அழைக்கப்படும் சந்தரசேகரேந்திர சரஸ்வதி சுவாமிகள்.
 
 தரிசனத்துக்கு வருபவர்கள் தொடர்புக்கு: 
 
@@ -29,7 +29,7 @@
 செல்: 9843418906
 
 
-<strong>Karunyavalli&nbsp; sametha Kachapureeshwarar, Eachankudi</strong>
+<strong>Karunyavalli sametha Kachapureeshwarar, Eachankudi</strong>
 
 <strong>Sthalapuranam</strong>
 
@@ -37,7 +37,7 @@ East of Thiruvaiyaru Sri Panchanadha kshetra, which is the holy land of Chola Va
 
 <strong>Shiva's journey to Swamimalai for getting pranava upadesam</strong>
 
-On his journey from Thiruvaiyaru to Swami Malai to receive Pranava Upadesa, Lord Shiva took his entourage one by one to various sacred sites. He first leaves Chandran in Thingalur, bhairavar at Bhairavar kovil, Somas in Someswarapuram, and Warriors in Veeramankudi. Devas were left at Devankudi, Nandi at Nandi Madagu, Ganapati at Ganapati Agraharam, and Kavigal at Kapisthalam. Umadhevi at Umaiyapuram,&nbsp; Ganga on his head at Gangadharapuram, proceeding alone to Swami Malai. He left his Eesathvam at Easankudi colloquially known now as Eachankudi
+On his journey from Thiruvaiyaru to Swami Malai to receive Pranava Upadesa, Lord Shiva took his entourage one by one to various sacred sites. He first leaves Chandran in Thingalur, bhairavar at Bhairavar kovil, Somas in Someswarapuram, and Warriors in Veeramankudi. Devas were left at Devankudi, Nandi at Nandi Madagu, Ganapati at Ganapati Agraharam, and Kavigal at Kapisthalam. Umadhevi at Umaiyapuram, Ganga on his head at Gangadharapuram, proceeding alone to Swami Malai. He left his Eesathvam at Easankudi colloquially known now as Eachankudi
 
 <strong>Arjunan's request to the lord</strong>
 

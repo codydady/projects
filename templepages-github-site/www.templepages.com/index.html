@@ -20,31 +20,31 @@
         const isCustomDomain = window.location.hostname === 'templepages.com';
         const detectedRoot = isCustomDomain ? '/' : '/projects/';
 
+        // Simple relative config (no /projects/ prefix on localhost or live)
         const CONFIG = {
             RECENT_POSTS_COUNT: 20,
             POSTS_JSON_URL: './posts.json',
             POSTS_DATA: [],
-            SITE_ROOT: detectedRoot,
+            SITE_ROOT: './',
             NEW_HIGHLIGHT_FOR_POST_DURATION_MS: 14 * 24 * 60 * 60 * 1000
         };
 
-        // 2. Fix the navigation and branding paths
         document.addEventListener('DOMContentLoaded', () => {
             const logoImg = document.getElementById('nav-logo');
             if (logoImg) {
-                logoImg.src = window.location.origin + CONFIG.SITE_ROOT + 'static/logo.png';
+                logoImg.src = './static/logo.png';
             }
-            
+
             const navbarBrand = document.querySelector('.navbar-brand');
             if (navbarBrand) {
-                navbarBrand.href = CONFIG.SITE_ROOT;
+                navbarBrand.href = './';
             }
         });
 
-        // 3. Centralized link generation function
         function getSlugUrl(slug) {
-            return CONFIG.SITE_ROOT + slug + '/';
+            return `./posts/${slug}/`;
         }
+
     </script>
 
     <!-- Using the standard Bootstrap CDN for dark/light themes -->
@@ -57,77 +57,176 @@
 </head>
 
 <body class="home-page">
-    <!-- header -->
+    <!-- Editorial masthead -->
     <div class="fixed-header-container" id="headerContainer">
-        <div class="container mt-2 mb-2">
-            <nav class="navbar navbar-expand-lg rounded-3 px-3">
-                <a class="navbar-brand d-flex align-items-center flex-wrap" href="/">
-                    <img id="nav-logo" src="" alt="My Logo" class="navbar-logo me-2 rounded-circle" />
-                    <span class="header-title">Temples - The Heart of Sanathana dharma</span>
+        <div class="container">
+            <nav class="navbar navbar-expand-lg temple-navbar">
+                <a class="navbar-brand d-flex align-items-center" href="/">
+                    <img id="nav-logo" src="https://templepages.com/static/logo.png" alt="TemplePages" class="navbar-logo me-2" />
+                    <div class="header-title">Temples, The heart of Sanathana Dharma</div>
                 </a>
+                <div class="masthead-note">
+                    <a class="intro-link" href="#discover">Browse full archive <i class="fas fa-arrow-down"></i></a>
+                </div>
+                <button class="menu-toggle action-btn burger-btn" onclick="toggleFloatingNav()" aria-label="Open navigation">
+                    <i class="fas fa-bars"></i>
+                </button>
             </nav>
         </div>
     </div>
 
-    <!-- posts -->
-    <div class="container footer-section">
-        <div id="postsContainer">
-            <!-- Posts will be dynamically inserted here -->
-        </div>
-    </div>
+    <main class="container footer-section">
+        <!-- Spoked Cycle Wheel + Side Rolling Typewriter Folio -->
+        <section class="cycle-showcase" id="cycleShowcase" aria-label="Featured temple wheel showcase">
+            <!-- Left: Slowly Spinning Spoked Wheel -->
+            <div class="cycle-wheel-column">
+                <div class="cycle-wheel-unit">
+                    <div class="cycle-wheel-halo"></div>
+                    <div class="cycle-ground-track"></div>
 
-    <!-- Floating Navigation Menu and Action Buttons -->
-    <div class="action-buttons">
-        <button class="menu-toggle action-btn burger-btn" onclick="toggleFloatingNav()">
-            <i class="fas fa-bars"></i>
-        </button>
-    </div>
+                    <div class="cycle-wheel-rotor" id="cycleWheelRotor" aria-hidden="true">
+                        <svg viewBox="0 0 360 360" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <defs>
+                                <linearGradient id="tpBrassRim" x1="0" y1="0" x2="360" y2="360" gradientUnits="userSpaceOnUse">
+                                    <stop offset="0%" stop-color="#f2b84b"/>
+                                    <stop offset="35%" stop-color="#e06d53"/>
+                                    <stop offset="70%" stop-color="#2b9e8f"/>
+                                    <stop offset="100%" stop-color="#f2b84b"/>
+                                </linearGradient>
+                                <linearGradient id="tpInnerRim" x1="360" y1="0" x2="0" y2="360" gradientUnits="userSpaceOnUse">
+                                    <stop offset="0%" stop-color="#1b6b5a"/>
+                                    <stop offset="50%" stop-color="#b84a39"/>
+                                    <stop offset="100%" stop-color="#d4962a"/>
+                                </linearGradient>
+                            </defs>
+
+                            <!-- Delicate fine-line outer & inner rims (no heavy fill) -->
+                            <circle cx="180" cy="180" r="168" fill="none" stroke="url(#tpBrassRim)" stroke-width="1.25" stroke-opacity="0.85"/>
+                            <circle cx="180" cy="180" r="162" fill="none" stroke="url(#tpInnerRim)" stroke-width="0.9" stroke-opacity="0.65"/>
+                            <circle cx="180" cy="180" r="148" fill="none" stroke="rgba(224,109,83,0.45)" stroke-width="0.9" stroke-dasharray="4 6"/>
+                            <circle cx="180" cy="180" r="138" fill="none" stroke="url(#tpBrassRim)" stroke-width="1" stroke-opacity="0.7"/>
+
+                            <!-- Spoke group populated by JS (16 fine spokes + delicate rim ticks) -->
+                            <g id="cycleWheelSpokes"></g>
+
+                            <!-- Delicate inner hub ring (unfilled) -->
+                            <circle cx="180" cy="180" r="54" fill="none" stroke="url(#tpBrassRim)" stroke-width="1.25" stroke-opacity="0.8"/>
+                            <circle cx="180" cy="180" r="47" fill="none" stroke="rgba(224,109,83,0.35)" stroke-width="0.9" stroke-dasharray="3 4"/>
+
+                            <!-- Colorful festive / temple-inspired outer rim
+                            <circle cx="180" cy="180" r="168" stroke="url(#tpInnerRim)" stroke-width="8"/>
+                            <circle cx="180" cy="180" r="162" stroke="url(#tpBrassRim)" stroke-width="3"/>
+                            <circle cx="180" cy="180" r="148" stroke="rgba(224,109,83,0.55)" stroke-width="1.5" stroke-dasharray="5 6"/>
+                            <circle cx="180" cy="180" r="138" stroke="url(#tpBrassRim)" stroke-width="1.8"/>
+
+                            Spoke group populated by JS (16 colorful spokes + rim studs)
+                             <g id="cycleWheelSpokes"></g> -->
+
+                            <!-- Inner hub flange -->
+                            <!-- <circle cx="180" cy="180" r="54" fill="#fffdf8" stroke="url(#tpBrassRim)" stroke-width="2.5"/>
+                            <circle cx="180" cy="180" r="47" stroke="rgba(224,109,83,0.35)" stroke-width="1.2" stroke-dasharray="3 4"/>
+                        -->
+                        </svg>
+                    </div>
+
+                    <!-- Orbiting HTML sthala medallions aligned with the wheel rim -->
+                    <div class="cycle-wheel-medallions" id="cycleWheelMedallions" aria-hidden="true"></div>
+
+                    <!-- Stationary Center Hub Counter -->
+                    <div class="cycle-hub-badge">
+                        <span class="cycle-hub-kicker">STHALA</span>
+                        <span class="cycle-hub-num" id="cycleHubNum">01</span>
+                        <span class="cycle-hub-total" id="cycleHubTotal">OF 08</span>
+                    </div>
+
+                    <!-- Pointer connecting the wheel rim to the side page -->
+                    <div class="cycle-pointer" aria-hidden="true">
+                        <span class="cycle-pointer-dot"></span>
+                        <span class="cycle-pointer-stem"></span>
+                    </div>
+                </div>
+
+                <div class="cycle-wheel-caption">
+                    <span class="cycle-wheel-caption-title">Rolling Sthala Wheel</span>
+                    <span class="cycle-wheel-caption-sub">Explore Sacred shrines</span>
+                </div>
+            </div>
+
+            <!-- Right: Side Rolling Page with Live Photo & Typewriter Excerpt -->
+            <div class="folio-stage">
+                <article class="folio-sheet is-visible" id="folioSheet">
+                    <div class="folio-photo-pane">
+                        <img id="folioPhoto" src="static/card-default.jpg" alt="Temple photograph"
+                             onerror="this.onerror=null;this.src='static/card-default.jpg';">
+                        <span class="folio-photo-badge" id="folioBadge">TEMPLE FOLIO 01</span>
+                        <span class="folio-photo-date" id="folioDate">Sacred Heritage</span>
+                    </div>
+
+                    <div class="folio-text-pane">
+                        <div class="folio-kicker">
+                            <span>FROM THE ARCHIVE</span>
+                            <span class="folio-typing-status" id="folioStatus">
+                                <span class="folio-typing-dot"></span>
+                                <span id="folioStatusText">Inscribing</span>
+                            </span>
+                        </div>
+
+                        <h2 class="folio-title" id="folioTitle">Loading temple chronicle...</h2>
+
+                        <p class="folio-excerpt-box">
+                            <span id="folioTypedText"></span><span class="type-caret" id="folioCaret"></span>
+                        </p>
+
+                        <div class="folio-tags" id="folioTags"></div>
+
+                        <div class="folio-footer">
+                            <a href="#discover" class="folio-read-link" id="folioReadLink">
+                                <span>Read full chronicle</span>
+                                <i class="fas fa-arrow-right"></i>
+                            </a>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Manual wheel controls -->
+                <div class="cycle-controls-bar">
+                    <div class="cycle-buttons">
+                        <button type="button" class="cycle-btn" id="cyclePrevBtn" aria-label="Previous random temple">
+                            <i class="fas fa-arrow-left"></i>
+                        </button>
+                        <button type="button" class="cycle-btn" id="cyclePauseBtn" aria-label="Pause wheel">
+                            <i class="fas fa-pause"></i>
+                        </button>
+                        <button type="button" class="cycle-btn" id="cycleNextBtn" aria-label="Next random temple">
+                            <i class="fas fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Collection Grid Below -->
+        <section class="discover-section" id="discover">
+            <div class="section-heading">
+                <div>
+                    <div class="eyebrow"><span></span> FROM THE TEMPLEPAGES COLLECTION</div>
+                    <!-- <h2>Explore the sacred heritage</h2> -->
+                </div>
+                <div class="section-note">Stories, places and traditions worth discovering.</div>
+            </div>
+            <div id="postsContainer">
+                <!-- Posts will be dynamically inserted here -->
+            </div>
+        </section>
+    </main>
 
     <!-- Floating Navigation Menu -->
     <nav class="floating-nav" id="floatingNav">
         <div class="mb-3">
-            <div id="dynamicNav">
-                <!-- Dynamic navigation items will be inserted here -->
-            </div>
+            <div id="dynamicNav"></div>
         </div>
     </nav>
 
-    <div class="action-buttons">
-        <div id="pinnedPostsContainer" class="pinned-posts-container d-flex flex-row">
-            <!-- Pinned posts will be dynamically inserted here -->
-        </div>
-
-        <a href="#" class="action-container" onclick="navigateToPost('nithyadharma-charitable-trust')">
-            <span class="action-text">NithyaDharma Charitable Trust</span>
-            <button class="action-btn trust-btn">
-                <i class="fa-solid fa-dharmachakra"></i>
-            </button>
-        </a>
-        <a href="#" class="action-container" onclick="navigateToPost('lokamotiv')">
-            <span class="action-text">Lokamotiv Technology Solutions</span>
-            <button class="action-btn loko-btn">
-                <i class="fas fa-receipt"></i>
-            </button>
-        </a>
-        <a href="#" class="action-container" onclick="navigateToPost('nithyadharma-puja-products')">
-            <span class="action-text">Puja Products</span>
-            <button class="action-btn puja-btn">
-                <i class="fas fa-shopping-cart"></i>
-            </button>
-        </a>
-        <a href="#" class="action-container" onclick="navigateToPost('nithyadharma-mobile-app')">
-            <span class="action-text">Mobile App</span>
-            <button class="action-btn app-btn">
-                <i class="fas fa-mobile-alt"></i>
-            </button>
-        </a>
-        <button class="btn btn-outline-secondary btn-sm" id="themeToggle">
-            <i class="fas fa-sun me-2"></i>
-            <span id="themeText">Light Theme</span>
-        </button>       
-    </div>
-
-    <!-- Bootstrap JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 
     <script>
@@ -158,14 +257,14 @@
         function initializeHeaderPadding() {
             const header = document.getElementById('headerContainer');
             const body = document.body;
-            
+
             function setPadding() {
                 if (header) {
                     const headerHeight = header.offsetHeight;
                     body.style.setProperty('--header-height', `${headerHeight}px`);
                 }
             }
-            
+
             setPadding();
             window.addEventListener('resize', setPadding);
             setTimeout(setPadding, 200);
@@ -197,6 +296,7 @@
 
         function initializePage() {
             generateNavigation();
+            initCycleWheelShowcase();
             displayPosts();
             displayPinnedPosts();
             initializeThemeToggle();
@@ -211,7 +311,7 @@
         document.addEventListener('click', function(event) {
             const nav = document.getElementById('floatingNav');
             const toggle = document.querySelector('.menu-toggle');
-            if (!nav.contains(event.target) && !toggle.contains(event.target)) {
+            if (nav && toggle && !nav.contains(event.target) && !toggle.contains(event.target)) {
                 nav.classList.remove('show');
             }
         });
@@ -235,7 +335,7 @@
                 post => post.type === 'posts' && post.pinned && !post.hide
             );
         }
-        
+
         function displayPinnedPosts() {
             const pinnedPosts = getPinnedPosts();
             const container = document.getElementById('pinnedPostsContainer');
@@ -259,6 +359,7 @@
         function generateNavigation() {
             const staticPosts = CONFIG.POSTS_DATA.filter(post => post.type === 'static' && !post.hide);
             const navContainer = document.getElementById('dynamicNav');
+            if (!navContainer) return;
             let navHTML = '';
             staticPosts.forEach(post => {
                 const icon = post.slug === 'about' ? 'info-circle' : 'train';
@@ -335,6 +436,380 @@
             window.location.href = getSlugUrl(slug);
         }
 
+        /* ==========================================================================
+           RANDOMIZED SPOKED CYCLE WHEEL + SIDE TYPEWRITER FOLIO (<slug>/contents.md)
+           ========================================================================== */
+        const cycleState = {
+            items: [],
+            shuffleBag: [],
+            excerptCache: {},
+            index: -1,
+            renderToken: 0,
+            paused: false,
+            isTransitioning: false,
+            wheelAngle: 0,
+            wheelSpeed: 12,
+            wheelTargetSpeed: 12,
+            lastFrameTime: null,
+            typingTimer: null,
+            dwellTimer: null,
+            rollTimer: null
+        };
+
+        const WHEEL_ACCENT_PALETTE = [
+            '#e06d53', // vermilion coral
+            '#e5a93c', // marigold gold
+            '#2b9e8f', // peacock teal
+            '#c85a7c', // lotus rose
+            '#5b8c5a', // tulsi emerald
+            '#d97736'  // saffron amber
+        ];
+
+        function buildCycleWheelSpokes() {
+            const group = document.getElementById('cycleWheelSpokes');
+            if (!group) return;
+            const spokeCount = 16;
+            const cx = 180, cy = 180;
+            const hubR = 54, rimR = 138, beadR = 155;
+            let svgParts = '';
+
+            for (let i = 0; i < spokeCount; i++) {
+                const color = WHEEL_ACCENT_PALETTE[i % WHEEL_ACCENT_PALETTE.length];
+                const angleDeg = (360 / spokeCount) * i;
+                const rad = (angleDeg * Math.PI) / 180;
+                const hubRad = rad + (i % 2 === 0 ? 0.24 : -0.24);
+                const x1 = (cx + hubR * Math.cos(hubRad)).toFixed(2);
+                const y1 = (cy + hubR * Math.sin(hubRad)).toFixed(2);
+                const x2 = (cx + rimR * Math.cos(rad)).toFixed(2);
+                const y2 = (cy + rimR * Math.sin(rad)).toFixed(2);
+
+                const bx = (cx + beadR * Math.cos(rad)).toFixed(2);
+                const by = (cy + beadR * Math.sin(rad)).toFixed(2);
+
+                svgParts += `
+                    <line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"
+                          stroke="${color}"
+                          stroke-width="1.65"
+                          stroke-opacity="0.85" />
+                    <circle cx="${bx}" cy="${by}" r="3.8"
+                            fill="${color}" />
+                `;
+            }
+            group.innerHTML = svgParts;
+        }
+
+        function buildCycleWheelMedallions() {
+            const container = document.getElementById('cycleWheelMedallions');
+            if (!container) return;
+
+            const pool = cycleState.items.filter(p => p.slug);
+            if (!pool.length) return;
+
+            const count = Math.min(8, pool.length);
+            const step = pool.length / count;
+            const chosen = Array.from({ length: count }, (_, i) =>
+                pool[Math.floor(i * step) % pool.length]
+            );
+
+            const radiusPct = 37.36;
+            container.innerHTML = chosen.map((post, idx) => {
+                const accent = WHEEL_ACCENT_PALETTE[idx % WHEEL_ACCENT_PALETTE.length];
+                const angleRad = (((360 / count) * idx - 90) * Math.PI) / 180;
+                const leftPct = (50 + radiusPct * Math.cos(angleRad)).toFixed(2);
+                const topPct = (50 + radiusPct * Math.sin(angleRad)).toFixed(2);
+                const imgSrc = `posts/${post.slug}/img1.jpg`;
+
+                return `
+                    <div class="wheel-sthala-badge" style="left:${leftPct}%;top:${topPct}%;border-color:${accent};box-shadow:0 0 0 2px rgba(255,253,248,0.85),0 4px 12px ${accent}66;">
+                        <img src="${imgSrc}" alt="${post.title}"
+                             onerror="this.onerror=null;this.src='static/card-default.jpg';">
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function startWheelSpinLoop() {
+            const rotor = document.getElementById('cycleWheelRotor');
+            const medallions = document.getElementById('cycleWheelMedallions');
+            if (!rotor) return;
+
+            function tick(now) {
+                if (cycleState.lastFrameTime !== null) {
+                    const dt = (now - cycleState.lastFrameTime) / 1000;
+                    const desired = cycleState.paused ? 0 : cycleState.wheelTargetSpeed;
+                    cycleState.wheelSpeed += (desired - cycleState.wheelSpeed) * Math.min(1, dt * 3.2);
+                    cycleState.wheelAngle = (cycleState.wheelAngle + cycleState.wheelSpeed * dt) % 360;
+                    const rot = `rotate(${cycleState.wheelAngle.toFixed(2)}deg)`;
+                    rotor.style.transform = rot;
+                    if (medallions) medallions.style.transform = rot;
+                }
+                cycleState.lastFrameTime = now;
+                requestAnimationFrame(tick);
+            }
+            requestAnimationFrame(tick);
+        }
+
+        function clearCycleTimers() {
+            clearTimeout(cycleState.typingTimer);
+            clearTimeout(cycleState.dwellTimer);
+            clearTimeout(cycleState.rollTimer);
+        }
+
+        function refillShuffleBag(excludeIndex = -1) {
+            const indices = cycleState.items.map((_, i) => i);
+            for (let i = indices.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [indices[i], indices[j]] = [indices[j], indices[i]];
+            }
+            if (excludeIndex >= 0 && indices.length > 1 && indices[indices.length - 1] === excludeIndex) {
+                const swapPos = Math.floor(Math.random() * (indices.length - 1));
+                [indices[indices.length - 1], indices[swapPos]] = [indices[swapPos], indices[indices.length - 1]];
+            }
+            cycleState.shuffleBag = indices;
+        }
+
+        function pickRandomTempleIndex(excludeIndex = -1) {
+            const len = cycleState.items.length;
+            if (len === 0) return -1;
+            if (len === 1) return 0;
+
+            if (cycleState.shuffleBag.length === 0) {
+                refillShuffleBag(excludeIndex);
+            }
+
+            let next = cycleState.shuffleBag.pop();
+            if (next === excludeIndex) {
+                if (cycleState.shuffleBag.length === 0) {
+                    refillShuffleBag(excludeIndex);
+                }
+                next = cycleState.shuffleBag.pop();
+            }
+            return next;
+        }
+
+       function extractOpeningLinesFromMarkdown(mdText, postTitle) {
+            const withoutFrontMatter = mdText.replace(/^---[\s\S]*?---\s*/, '');
+            const lines = withoutFrontMatter
+                .split(/\r?\n/)
+                .map(line => line.trim())
+                .filter(line => {
+                    if (!line) return false;
+                    if (/^#{1,6}\s/.test(line)) return false;
+                    if (/^!\[.*\]\(.*\)/.test(line)) return false;
+                    if (/^[-*_]{3,}$/.test(line)) return false;
+                    if (/^<[^>]+>$/.test(line)) return false;
+                    if (postTitle && line.toLowerCase() === postTitle.toLowerCase()) return false;
+                    return true;
+                })
+                .map(line => line
+                    .replace(/!\[([^\]]*)\]\([^)]+\)/g, '')
+                    .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+                    .replace(/<[^>]+>/g, ' ')
+                    .replace(/[*_`~>#]+/g, '')
+                    .replace(/\s+/g, ' ')
+                    .trim()
+                )
+                .filter(Boolean);
+
+            const excerpt = lines.slice(0, 4).join(' ');
+            if (!excerpt) return '';
+            if (excerpt.length <= 185) return excerpt;
+            return excerpt.slice(0, 182).replace(/\s+\S*$/, '') + '…';
+        }
+
+        async function fetchPostOpeningLines(post) {
+            if (cycleState.excerptCache[post.slug]) {
+                return cycleState.excerptCache[post.slug];
+            }
+
+            const contentsUrl = `./posts/${post.slug}/contents.md`;
+            try {
+                const response = await fetch(contentsUrl);
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                const rawMd = await response.text();
+                const parsed = extractOpeningLinesFromMarkdown(rawMd, post.title);
+                if (parsed) {
+                    cycleState.excerptCache[post.slug] = parsed;
+                    return parsed;
+                }
+            } catch (err) {
+                console.warn(`Could not fetch ${contentsUrl}:`, err);
+            }
+
+            const fallback = (post.description || post.excerpt ||
+                `Explore the sacred architecture, inscriptions, and living traditions of ${post.title} in the TemplePages chronicle.`)
+                .replace(/\s+/g, ' ')
+                .trim();
+            cycleState.excerptCache[post.slug] = fallback;
+            return fallback;
+        }
+
+        function typeExcerptText(fullText, token, onComplete) {
+            const textEl = document.getElementById('folioTypedText');
+            const caretEl = document.getElementById('folioCaret');
+            const statusText = document.getElementById('folioStatusText');
+            if (!textEl) return;
+
+            textEl.textContent = '';
+            if (caretEl) caretEl.classList.remove('is-done');
+            if (statusText) statusText.textContent = 'Inscribing';
+
+            let charPos = 0;
+            function stepType() {
+                if (token !== cycleState.renderToken) return;
+                if (cycleState.paused) {
+                    cycleState.typingTimer = setTimeout(stepType, 180);
+                    return;
+                }
+                if (charPos < fullText.length) {
+                    const ch = fullText.charAt(charPos);
+                    textEl.textContent += ch;
+                    charPos++;
+                    const delay = (ch === '.' || ch === ',') ? 220 : 70 + Math.random() * 25;
+                    cycleState.typingTimer = setTimeout(stepType, delay);
+                } else {
+                    if (caretEl) caretEl.classList.add('is-done');
+                    if (statusText) statusText.textContent = 'Chronicle Ready';
+                    if (onComplete) onComplete();
+                }
+            }
+            stepType();
+        }
+
+        async function renderFolioContent(post, idx) {
+            const currentToken = ++cycleState.renderToken;
+            const total = cycleState.items.length;
+            const photoEl = document.getElementById('folioPhoto');
+            const badgeEl = document.getElementById('folioBadge');
+            const dateEl = document.getElementById('folioDate');
+            const titleEl = document.getElementById('folioTitle');
+            const tagsEl = document.getElementById('folioTags');
+            const readLink = document.getElementById('folioReadLink');
+            const hubNum = document.getElementById('cycleHubNum');
+            const hubTotal = document.getElementById('cycleHubTotal');
+            const textEl = document.getElementById('folioTypedText');
+            const statusText = document.getElementById('folioStatusText');
+
+            if (hubNum) hubNum.textContent = String(idx + 1).padStart(2, '0');
+            if (hubTotal) hubTotal.textContent = `OF ${String(total).padStart(2, '0')}`;
+            if (badgeEl) badgeEl.textContent = `TEMPLE FOLIO ${String(idx + 1).padStart(2, '0')}`;
+
+            if (photoEl) {
+                photoEl.src = `posts/${post.slug}/img1.jpg`;
+                photoEl.alt = post.title;
+            }
+            if (dateEl) {
+                dateEl.innerHTML = post.date ? formatPostDate(post.date) : 'Sacred Heritage';
+            }
+            if (titleEl) titleEl.textContent = post.title;
+            if (readLink) readLink.href = getSlugUrl(post.slug);
+
+            if (tagsEl) {
+                const tags = Array.isArray(post.tags) ? post.tags.slice(0, 4) : [];
+                tagsEl.innerHTML = tags.map(t => `<span class="folio-tag">#${t}</span>`).join('');
+            }
+
+            if (textEl) textEl.textContent = '';
+            if (statusText) statusText.textContent = 'OPENING CONTENTS.MD';
+
+            const excerpt = await fetchPostOpeningLines(post);
+            if (currentToken !== cycleState.renderToken) return;
+
+            typeExcerptText(excerpt, currentToken, () => {
+                cycleState.dwellTimer = setTimeout(() => {
+                    if (!cycleState.paused && currentToken === cycleState.renderToken) {
+                        advanceFolio(1);
+                    }
+                }, 3600);
+            });
+        }
+
+        function advanceFolio(direction = 1, targetIndex = null) {
+            const len = cycleState.items.length;
+            if (!len || cycleState.isTransitioning) return;
+
+            clearCycleTimers();
+            cycleState.isTransitioning = true;
+
+            const sheet = document.getElementById('folioSheet');
+            const nextIdx = targetIndex !== null
+                ? ((targetIndex % len) + len) % len
+                : pickRandomTempleIndex(cycleState.index);
+
+            cycleState.wheelTargetSpeed = direction >= 0 ? 52 : -52;
+            if (sheet) {
+                sheet.style.transition = 'opacity 0.75s ease, transform 0.85s cubic-bezier(0.22, 1, 0.36, 1)';
+                sheet.classList.remove('is-visible', 'is-entering');
+                sheet.classList.add('is-rolling-away');
+            }
+
+            cycleState.rollTimer = setTimeout(() => {
+                cycleState.index = nextIdx;
+                if (sheet) {
+                    sheet.style.transition = 'none';
+                    sheet.classList.remove('is-rolling-away');
+                    sheet.classList.add('is-entering');
+                    void sheet.offsetWidth;
+                }
+
+                renderFolioContent(cycleState.items[nextIdx], nextIdx);
+
+                requestAnimationFrame(() => {
+                    requestAnimationFrame(() => {
+                        if (sheet) {
+                            sheet.style.transition = 'opacity 0.95s ease, transform 1.05s cubic-bezier(0.22, 1, 0.36, 1)';
+                            sheet.classList.remove('is-entering');
+                            sheet.classList.add('is-visible');
+                        }
+                    });
+                });
+
+                cycleState.wheelTargetSpeed = 12;
+                cycleState.isTransitioning = false;
+            }, 1250);
+        }
+
+        function initCycleWheelShowcase() {
+            buildCycleWheelSpokes();
+            startWheelSpinLoop();
+
+            cycleState.items = CONFIG.POSTS_DATA
+                .filter(post => post.type === 'posts' && !post.hide)
+                .filter(post => post.slug && post.title);
+
+            if (!cycleState.items.length) return;
+
+            buildCycleWheelMedallions();
+            refillShuffleBag(-1);
+            const firstIdx = pickRandomTempleIndex(-1);
+
+            const prevBtn = document.getElementById('cyclePrevBtn');
+            const nextBtn = document.getElementById('cycleNextBtn');
+            const pauseBtn = document.getElementById('cyclePauseBtn');
+
+            if (prevBtn) prevBtn.onclick = () => advanceFolio(-1);
+            if (nextBtn) nextBtn.onclick = () => advanceFolio(1);
+            if (pauseBtn) {
+                pauseBtn.onclick = () => {
+                    cycleState.paused = !cycleState.paused;
+                    pauseBtn.innerHTML = cycleState.paused
+                        ? '<i class="fas fa-play"></i>'
+                        : '<i class="fas fa-pause"></i>';
+                    pauseBtn.setAttribute('aria-label', cycleState.paused ? 'Resume wheel' : 'Pause wheel');
+
+                    if (!cycleState.paused) {
+                        clearTimeout(cycleState.dwellTimer);
+                        cycleState.dwellTimer = setTimeout(() => advanceFolio(1), 2200);
+                    }
+                };
+            }
+
+            cycleState.index = firstIdx;
+            renderFolioContent(cycleState.items[firstIdx], firstIdx);
+        }
+
         function displayPosts() {
             const container = document.getElementById('postsContainer');
             const recentPosts = getRecentPosts(CONFIG.RECENT_POSTS_COUNT);
@@ -368,15 +843,6 @@
             `;
             container.innerHTML = gridHTML;
             initializePostCards();
-        }
-
-        function refreshPosts() {
-            const container = document.getElementById('postsContainer');
-            container.style.opacity = '0.5';
-            setTimeout(() => {
-                displayPosts();
-                container.style.opacity = '1';
-            }, 300);
         }
 
         function initializePostCards() {
@@ -417,6 +883,7 @@
                 }
             }
         }
+
         document.addEventListener('DOMContentLoaded', function() {
             fetchPostsData();
         });

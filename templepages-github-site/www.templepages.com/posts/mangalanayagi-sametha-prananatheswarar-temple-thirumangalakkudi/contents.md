@@ -1,6 +1,6 @@
 Tirumangalakudi is located very close to Aduthurai, on the way to Tiruppanandal.
 
-<strong>Sthala puranam&nbsp;</strong>
+<strong>Sthala puranam</strong>
 
 Sage Galva, through his yogic power, learnt that he would be affected with leprosy. So he prayed to Navagrahams to protect him, and they obliged. However, this caused resentment in Brahma, as be felt he alone was in charge of humans’ destinies. As a result, he cursed the Navagrahams to be afflicted with leprosy. The Navagrahams prayed to Brahma to withdraw his curse, but that was not to be. However, Brahma guided them to pray to Prananatheswarar at Tirumangalakudi. The Navagrahams did accordingly, and also installed a shrine for Vinayakar and built a temple as well. Eventually, Lord Siva blessed them and they were relieved of Brahma’s curse. As a mark of gratitude, the Sage Galva built a temple for the Navagrahams at the place they undertook their penance.
 

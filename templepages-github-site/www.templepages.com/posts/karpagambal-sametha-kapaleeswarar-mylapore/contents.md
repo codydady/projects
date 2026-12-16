@@ -36,7 +36,7 @@ Then on the western wall is a shrine for Arunagirinathar, followed by the dhwaja
 
 The temple is most famous for its 10-day Panguni Brahmotsavam festival, held annually in the Tamil month of Panguni (March-April). The festival has several fascinating elements, and is marked by two daily processions (once in the morning, and another in the night, which typically concludes around sunrise) by the ustsava murtis. The procession of the 63 Nayanmars (Arupathumoovar), Adhikara Nandi and Rishabha Vahanam (Velli Vidai Vahanam) are some of the key parts of this festival, which ends with the Tirukalyanam on the final day, depicting the marriage of Siva and Parvati. (See below for some videos from the 2023 Adhikara Nandi procession.)
 
-&nbsp;
+
 
 <h5 style="text-align: center;"><strong>கற்பகாம்பாள் சமேத கபாலீஸ்வரர், மயிலாப்பூர்</strong></h5>
 <strong>அமைவிடம் :</strong><br>

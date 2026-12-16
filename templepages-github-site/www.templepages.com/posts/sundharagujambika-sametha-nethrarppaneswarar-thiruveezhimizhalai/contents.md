@@ -12,7 +12,7 @@ Thiruveezhimizhalai ought to be very special to attract all the thevaram singers
 
 Moolavar also called as veezhinatheshwarar, viliyalagar, nerthirarpaneshwarar. Urchavar - kalyanasundaranar. Iraivi - sundaragujambikai.
 
-Nethra in sanskrit means eye and since vishnu worshipped with his, the lord came to be called nethra arpaneswarar. Arpanam means offering.&nbsp;
+Nethra in sanskrit means eye and since vishnu worshipped with his, the lord came to be called nethra arpaneswarar. Arpanam means offering.
 
 Vishnu, it is said, got his chakraayudha from the lord here. Vishnu once went to shiva and requested that he get a more powerful chakrayudha similar to which shiva used to kill jalandra asura. Shiva told him to go to the dejini forest, veezhi in tamil, to do penance. Vishnu obliged and started his penance here and was worshipping the lord with 1000 lotus flowers a day. The lotuses would come from the lotus pond he created using a tributary of cauvery river and the other stream called muttai aaru which used to flow near the sannidhi itself.
 
