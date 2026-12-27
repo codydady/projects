@@ -16,11 +16,9 @@
     </script>
 
     <script>
-        // 1. Dynamic Root Detection - Consistent with 404.html
         const isCustomDomain = window.location.hostname === 'templepages.com';
         const detectedRoot = isCustomDomain ? '/' : '/projects/';
 
-        // Simple relative config (no /projects/ prefix on localhost or live)
         const CONFIG = {
             RECENT_POSTS_COUNT: 20,
             POSTS_JSON_URL: './posts.json',
@@ -31,23 +29,17 @@
 
         document.addEventListener('DOMContentLoaded', () => {
             const logoImg = document.getElementById('nav-logo');
-            if (logoImg) {
-                logoImg.src = './static/logo.png';
-            }
+            if (logoImg) logoImg.src = './static/logo.png';
 
             const navbarBrand = document.querySelector('.navbar-brand');
-            if (navbarBrand) {
-                navbarBrand.href = './';
-            }
+            if (navbarBrand) navbarBrand.href = './';
         });
 
         function getSlugUrl(slug) {
             return `./posts/${slug}/`;
         }
-
     </script>
 
-    <!-- Using the standard Bootstrap CDN for dark/light themes -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Crimson+Text:ital,wght@0,400;0,600;0,700;1,400;1,600;1,700&display=swap" rel="stylesheet">
@@ -66,8 +58,10 @@
                     <div class="header-title">Temples, The heart of Sanathana Dharma</div>
                 </a>
                 <div class="masthead-note">
-                    <a class="intro-link" href="#discover">Browse full archive <i class="fas fa-arrow-down"></i></a>
-                    <a class="intro-link" href="#discover">Browse full archive <i class="fas fa-arrow-down"></i></a>
+                    <button type="button" class="intro-link" id="openRecentDrawerBtn" aria-controls="recentDrawer" aria-expanded="false">
+                        <span>Recent Posts</span>
+                        <i class="fas fa-layer-group"></i>
+                    </button>
                 </div>
                 <button class="menu-toggle action-btn burger-btn" onclick="toggleFloatingNav()" aria-label="Open navigation">
                     <i class="fas fa-bars"></i>
@@ -77,9 +71,9 @@
     </div>
 
     <main class="container footer-section">
-        <!-- Spoked Cycle Wheel + Side Rolling Typewriter Folio -->
-        <section class="cycle-showcase" id="cycleShowcase" aria-label="Featured temple wheel showcase">
-            <!-- Left: Slowly Spinning Spoked Wheel -->
+        <!-- Merged Astrolabe Wheel + Side Rolling Typewriter Folio -->
+        <section class="cycle-showcase" id="cycleShowcase" aria-label="Featured temple astrolabe showcase">
+            <!-- Left: Astrolabe Wheel (Outer Rim Medallions + Inner Tag Constellation + Chords) -->
             <div class="cycle-wheel-column">
                 <div class="cycle-wheel-unit">
                     <div class="cycle-wheel-halo"></div>
@@ -101,41 +95,31 @@
                                 </linearGradient>
                             </defs>
 
-                            <!-- Delicate fine-line outer & inner rims (no heavy fill) -->
                             <circle cx="180" cy="180" r="168" fill="none" stroke="url(#tpBrassRim)" stroke-width="1.25" stroke-opacity="0.85"/>
                             <circle cx="180" cy="180" r="162" fill="none" stroke="url(#tpInnerRim)" stroke-width="0.9" stroke-opacity="0.65"/>
                             <circle cx="180" cy="180" r="148" fill="none" stroke="rgba(224,109,83,0.45)" stroke-width="0.9" stroke-dasharray="4 6"/>
                             <circle cx="180" cy="180" r="138" fill="none" stroke="url(#tpBrassRim)" stroke-width="1" stroke-opacity="0.7"/>
+                            <circle cx="180" cy="180" r="102" fill="none" stroke="rgba(181,138,67,0.34)" stroke-width="0.9" stroke-dasharray="2 5"/>
 
-                            <!-- Spoke group populated by JS (16 fine spokes + delicate rim ticks) -->
                             <g id="cycleWheelSpokes"></g>
 
-                            <!-- Delicate inner hub ring (unfilled) -->
                             <circle cx="180" cy="180" r="54" fill="none" stroke="url(#tpBrassRim)" stroke-width="1.25" stroke-opacity="0.8"/>
                             <circle cx="180" cy="180" r="47" fill="none" stroke="rgba(224,109,83,0.35)" stroke-width="0.9" stroke-dasharray="3 4"/>
-
-                            <!-- Colorful festive / temple-inspired outer rim
-                            <circle cx="180" cy="180" r="168" stroke="url(#tpInnerRim)" stroke-width="8"/>
-                            <circle cx="180" cy="180" r="162" stroke="url(#tpBrassRim)" stroke-width="3"/>
-                            <circle cx="180" cy="180" r="148" stroke="rgba(224,109,83,0.55)" stroke-width="1.5" stroke-dasharray="5 6"/>
-                            <circle cx="180" cy="180" r="138" stroke="url(#tpBrassRim)" stroke-width="1.8"/>
-
-                            Spoke group populated by JS (16 colorful spokes + rim studs)
-                             <g id="cycleWheelSpokes"></g> -->
-
-                            <!-- Inner hub flange -->
-                            <!-- <circle cx="180" cy="180" r="54" fill="#fffdf8" stroke="url(#tpBrassRim)" stroke-width="2.5"/>
-                            <circle cx="180" cy="180" r="47" stroke="rgba(224,109,83,0.35)" stroke-width="1.2" stroke-dasharray="3 4"/>
-                        -->
                         </svg>
                     </div>
 
-                    <!-- Orbiting HTML sthala medallions aligned with the wheel rim -->
-                    <div class="cycle-wheel-medallions" id="cycleWheelMedallions" aria-hidden="true"></div>
+                    <!-- Stationary chord layer linking the pointer to active inner tag nodes -->
+                    <svg class="astrolabe-chords-svg" id="astrolabeChordsSvg" viewBox="0 0 360 360" aria-hidden="true"></svg>
+
+                    <!-- Orbiting HTML sthala medallions -->
+                    <div class="cycle-wheel-medallions" id="cycleWheelMedallions"></div>
+
+                    <!-- Stationary inner tag constellation ring -->
+                    <div class="astrolabe-tag-ring" id="astrolabeTagRing" aria-label="Tag constellation"></div>
 
                     <!-- Stationary Center Hub Counter -->
                     <div class="cycle-hub-badge">
-                        <span class="cycle-hub-kicker">STHALA</span>
+                        <span class="cycle-hub-kicker" id="cycleHubKicker">STHALA</span>
                         <span class="cycle-hub-num" id="cycleHubNum">01</span>
                         <span class="cycle-hub-total" id="cycleHubTotal">OF 08</span>
                     </div>
@@ -148,12 +132,15 @@
                 </div>
 
                 <div class="cycle-wheel-caption">
-                    <span class="cycle-wheel-caption-title">Rolling Sthala Wheel</span>
-                    <span class="cycle-wheel-caption-sub">Explore Sacred shrines</span>
+                    <span class="cycle-wheel-caption-title">Astrolabe Sthala Wheel</span>
+                    <span class="cycle-wheel-caption-sub" id="astrolabeFilterStatus">Live tag sync · Click a tag to lock</span>
+                    <button type="button" class="astrolabe-reset-btn" id="astrolabeResetBtn" hidden>
+                        <i class="fas fa-times"></i> All Sthalas
+                    </button>
                 </div>
             </div>
 
-            <!-- Right: Side Rolling Page with Live Photo & Typewriter Excerpt -->
+            <!-- Right: Rolling Folio Stage -->
             <div class="folio-stage">
                 <article class="folio-sheet is-visible" id="folioSheet">
                     <div class="folio-photo-pane">
@@ -189,37 +176,34 @@
                     </div>
                 </article>
 
-                <!-- Manual wheel controls -->
                 <div class="cycle-controls-bar">
                     <div class="cycle-buttons">
-                        <button type="button" class="cycle-btn" id="cyclePrevBtn" aria-label="Previous random temple">
+                        <button type="button" class="cycle-btn" id="cyclePrevBtn" aria-label="Previous temple">
                             <i class="fas fa-arrow-left"></i>
                         </button>
                         <button type="button" class="cycle-btn" id="cyclePauseBtn" aria-label="Pause wheel">
                             <i class="fas fa-pause"></i>
                         </button>
-                        <button type="button" class="cycle-btn" id="cycleNextBtn" aria-label="Next random temple">
+                        <button type="button" class="cycle-btn" id="cycleNextBtn" aria-label="Next temple">
                             <i class="fas fa-arrow-right"></i>
                         </button>
                     </div>
                 </div>
             </div>
         </section>
-
-        <!-- Collection Grid Below -->
-        <section class="discover-section" id="discover">
-            <div class="section-heading">
-                <div>
-                    <div class="eyebrow"><span></span> FROM THE TEMPLEPAGES COLLECTION</div>
-                    <!-- <h2>Explore the sacred heritage</h2> -->
-                </div>
-                <div class="section-note">Stories, places and traditions worth discovering.</div>
-            </div>
-            <div id="postsContainer">
-                <!-- Posts will be dynamically inserted here -->
-            </div>
-        </section>
     </main>
+
+    <!-- Slide-over Recent Posts Drawer -->
+    <div class="recent-drawer-backdrop" id="recentDrawerBackdrop" hidden></div>
+    <aside class="recent-drawer" id="recentDrawer" aria-label="Recent posts" aria-hidden="true">
+        <div class="recent-drawer-header">
+            <h3 class="recent-posts-title mb-0">Recent Posts</h3>
+            <button type="button" class="recent-drawer-close" id="closeRecentDrawerBtn" aria-label="Close recent posts">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <ul class="recent-posts-items" id="recentDrawerList"></ul>
+    </aside>
 
     <!-- Floating Navigation Menu -->
     <nav class="floating-nav" id="floatingNav">
@@ -233,7 +217,7 @@
     <script>
         function showCustomAlert(message) {
             const alertBox = document.createElement('div');
-            alertBox.className = `alert alert-warning alert-dismissible fade show position-fixed top-0 end-0 mt-5 me-3`;
+            alertBox.className = 'alert alert-warning alert-dismissible fade show position-fixed top-0 end-0 mt-5 me-3';
             alertBox.style.maxWidth = '400px';
             alertBox.style.zIndex = '1100';
             alertBox.role = 'alert';
@@ -245,51 +229,31 @@
 
             setTimeout(() => {
                 const bootstrapAlert = bootstrap.Alert.getInstance(alertBox);
-                if (bootstrapAlert) {
-                    bootstrapAlert.close();
-                } else {
-                    alertBox.remove();
-                }
+                if (bootstrapAlert) bootstrapAlert.close();
+                else alertBox.remove();
             }, 3000);
-
-            return false;
         }
 
         function initializeHeaderPadding() {
             const header = document.getElementById('headerContainer');
             const body = document.body;
-
             function setPadding() {
-                if (header) {
-                    const headerHeight = header.offsetHeight;
-                    body.style.setProperty('--header-height', `${headerHeight}px`);
-                }
+                if (header) body.style.setProperty('--header-height', `${header.offsetHeight}px`);
             }
-
             setPadding();
             window.addEventListener('resize', setPadding);
             setTimeout(setPadding, 200);
         }
 
-        function handleTagClick(tag) {
-            event.stopPropagation();
-            const postsWithTag = CONFIG.POSTS_DATA.filter(post => post.tags.includes(tag));
-            const count = postsWithTag.length;
-            const message = `There are ${count} posts with the tag: #${tag}. Tag based navigation to come soon`;
-            showCustomAlert(message);
-        }
-
         async function fetchPostsData() {
             try {
                 const response = await fetch(CONFIG.POSTS_JSON_URL);
-                if (!response.ok) {
-                    throw new Error(`HTTP error! status: ${response.status}`);
-                }
+                if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
                 const allPosts = await response.json();
                 CONFIG.POSTS_DATA = allPosts.filter(post => !post.hide);
                 initializePage();
             } catch (e) {
-                console.error("Could not fetch posts data:", e);
+                console.error('Could not fetch posts data:', e);
                 CONFIG.POSTS_DATA = [];
                 initializePage();
             }
@@ -297,16 +261,14 @@
 
         function initializePage() {
             generateNavigation();
+            initRecentDrawer();
             initCycleWheelShowcase();
-            displayPosts();
-            displayPinnedPosts();
             initializeThemeToggle();
             initializeHeaderPadding();
         }
 
         function toggleFloatingNav() {
-            const nav = document.getElementById('floatingNav');
-            nav.classList.toggle('show');
+            document.getElementById('floatingNav')?.classList.toggle('show');
         }
 
         document.addEventListener('click', function(event) {
@@ -323,50 +285,14 @@
             return postsOnly.slice(0, count);
         }
 
-        function getRandomPosts(count = 4, exclude = []) {
-            const postsOnly = CONFIG.POSTS_DATA.filter(post =>
-                post.type === 'posts' && !post.hide && !exclude.includes(post.slug)
-            );
-            const shuffled = [...postsOnly].sort(() => 0.5 - Math.random());
-            return shuffled.slice(0, count);
-        }
-
-        function getPinnedPosts() {
-            return CONFIG.POSTS_DATA.filter(
-                post => post.type === 'posts' && post.pinned && !post.hide
-            );
-        }
-
-        function displayPinnedPosts() {
-            const pinnedPosts = getPinnedPosts();
-            const container = document.getElementById('pinnedPostsContainer');
-            if (!container) return;
-            let pinnedHtml = '';
-            const logoPath = window.location.origin + CONFIG.SITE_ROOT + 'static/logo.png';
-
-            pinnedPosts.forEach(post => {
-                pinnedHtml += `
-                    <div class="pinned-post-wrapper">
-                        <a href="${getSlugUrl(post.slug)}" class="pinned-post-btn" style="text-decoration: none;">
-                            <img id="pp-logo" src="${logoPath}" alt="" aria-hidden="true">
-                        </a>
-                        <span class="tooltip">${post.title}</span>
-                    </div>
-                `;
-            });
-            container.innerHTML = pinnedHtml;
-        }
-
         function generateNavigation() {
             const staticPosts = CONFIG.POSTS_DATA.filter(post => post.type === 'static' && !post.hide);
             const navContainer = document.getElementById('dynamicNav');
             if (!navContainer) return;
-            let navHTML = '';
-            staticPosts.forEach(post => {
+            navContainer.innerHTML = staticPosts.map(post => {
                 const icon = post.slug === 'about' ? 'info-circle' : 'train';
-                navHTML += `<a class="nav-link" href="${getSlugUrl(post.slug)}"><i class="fas fa-${icon} me-2"></i>${post.title}</a>`;
-            });
-            navContainer.innerHTML = navHTML;
+                return `<a class="nav-link" href="${getSlugUrl(post.slug)}"><i class="fas fa-${icon} me-2"></i>${post.title}</a>`;
+            }).join('');
         }
 
         function formatPostDate(dateString) {
@@ -378,69 +304,48 @@
                 day: 'numeric'
             });
             const isNew = (now - postDate) < CONFIG.NEW_HIGHLIGHT_FOR_POST_DURATION_MS;
-            if (isNew) {
-                return `${formattedDate} <span class="badge bg-warning ms-2">New</span>`;
-            } else {
-                return formattedDate;
-            }
-        }
-
-        function createPostCard(post) {
-            if (!post) return '';
-            const randomImage = `posts/${post.slug}/img1.jpg`;
-            return `
-                <article class="viewport-post-card h-100" onclick="window.location.href='${getSlugUrl(post.slug)}'">
-                    <div class="card-image">
-                        <img src="${randomImage}" alt="${post.title}" class="img-fluid"
-                            onerror="this.onerror=null;this.src='static/card-default.jpg';">
-                        <div class="card-overlay">
-                            <i class="fas fa-external-link-alt"></i>
-                        </div>
-                    </div>
-                    <div class="card-content">
-                        <div class="card-meta">
-                            <span class="author">${post.author}</span>
-                            <span class="date">${formatPostDate(post.date)}</span>
-                        </div>
-                        <h3 class="card-title">${post.title}</h3>
-                        <div class="card-tags">
-                            ${post.tags.slice(0, 4).map(tag => `<span class="tag" onclick="handleTagClick('${tag}')">#${tag}</span>`).join('')}
-                        </div>
-                    </div>
-                </article>
-            `;
-        }
-
-        function getRecentPostsCard(recentPosts) {
-            let cardHtml = `
-                <article class="viewport-post-card h-100">
-                    <div class="recent-posts-list h-100">
-                        <h3 class="recent-posts-title">Recent Posts</h3>
-                        <ul class="recent-posts-items">
-            `;
-            for (let i = 0; i < recentPosts.length; i++) {
-                cardHtml += `
-                    <li class="recent-post-item" onclick="navigateToPost('${recentPosts[i].slug}')">
-                        <div class="recent-post-item-title">${formatPostDate(recentPosts[i].date)} - ${recentPosts[i].title}</div>
-                    </li>
-                `;
-            }
-            cardHtml += `
-                        </ul>
-                    </div>
-                </article>
-            `;
-            return cardHtml;
+            return isNew ? `${formattedDate} <span class="badge bg-warning ms-2">New</span>` : formattedDate;
         }
 
         function navigateToPost(slug) {
             window.location.href = getSlugUrl(slug);
         }
 
+        function initRecentDrawer() {
+            const openBtn = document.getElementById('openRecentDrawerBtn');
+            const closeBtn = document.getElementById('closeRecentDrawerBtn');
+            const drawer = document.getElementById('recentDrawer');
+            const backdrop = document.getElementById('recentDrawerBackdrop');
+            const list = document.getElementById('recentDrawerList');
+            if (!drawer || !backdrop || !list) return;
+
+            const recent = getRecentPosts(CONFIG.RECENT_POSTS_COUNT);
+            list.innerHTML = recent.map(post => `
+                <li class="recent-post-item" onclick="navigateToPost('${post.slug}')">
+                    <div class="recent-post-item-title">${formatPostDate(post.date)} — ${post.title}</div>
+                </li>
+            `).join('');
+
+            const setOpen = (isOpen) => {
+                drawer.classList.toggle('is-open', isOpen);
+                drawer.setAttribute('aria-hidden', String(!isOpen));
+                openBtn?.setAttribute('aria-expanded', String(isOpen));
+                backdrop.hidden = !isOpen;
+            };
+
+            openBtn?.addEventListener('click', () => setOpen(true));
+            closeBtn?.addEventListener('click', () => setOpen(false));
+            backdrop.addEventListener('click', () => setOpen(false));
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && drawer.classList.contains('is-open')) setOpen(false);
+            });
+        }
+
         /* ==========================================================================
-           RANDOMIZED SPOKED CYCLE WHEEL + SIDE TYPEWRITER FOLIO (<slug>/contents.md)
+           AST compute: SPOKED WHEEL + INNER TAG CONSTELLATION + FOLIO SYNC
            ========================================================================== */
         const cycleState = {
+            allItems: [],
             items: [],
             shuffleBag: [],
             excerptCache: {},
@@ -454,24 +359,20 @@
             lastFrameTime: null,
             typingTimer: null,
             dwellTimer: null,
-            rollTimer: null
+            rollTimer: null,
+            lockedTag: null,
+            tagNodes: [] // { tag, xPct, yPct, xSvg, ySvg }
         };
 
         const WHEEL_ACCENT_PALETTE = [
-            '#e06d53', // vermilion coral
-            '#e5a93c', // marigold gold
-            '#2b9e8f', // peacock teal
-            '#c85a7c', // lotus rose
-            '#5b8c5a', // tulsi emerald
-            '#d97736'  // saffron amber
+            '#e06d53', '#e5a93c', '#2b9e8f', '#c85a7c', '#5b8c5a', '#d97736'
         ];
 
         function buildCycleWheelSpokes() {
             const group = document.getElementById('cycleWheelSpokes');
             if (!group) return;
             const spokeCount = 16;
-            const cx = 180, cy = 180;
-            const hubR = 54, rimR = 138, beadR = 155;
+            const cx = 180, cy = 180, hubR = 54, rimR = 138, beadR = 155;
             let svgParts = '';
 
             for (let i = 0; i < spokeCount; i++) {
@@ -483,20 +384,152 @@
                 const y1 = (cy + hubR * Math.sin(hubRad)).toFixed(2);
                 const x2 = (cx + rimR * Math.cos(rad)).toFixed(2);
                 const y2 = (cy + rimR * Math.sin(rad)).toFixed(2);
-
                 const bx = (cx + beadR * Math.cos(rad)).toFixed(2);
                 const by = (cy + beadR * Math.sin(rad)).toFixed(2);
 
                 svgParts += `
                     <line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"
-                          stroke="${color}"
-                          stroke-width="1.65"
-                          stroke-opacity="0.85" />
-                    <circle cx="${bx}" cy="${by}" r="3.8"
-                            fill="${color}" />
+                          stroke="${color}" stroke-width="1.65" stroke-opacity="0.85" />
+                    <circle cx="${bx}" cy="${by}" r="3.8" fill="${color}" />
                 `;
             }
             group.innerHTML = svgParts;
+        }
+
+        function buildAstrolabeTagRing() {
+            const ring = document.getElementById('astrolabeTagRing');
+            if (!ring) return;
+
+            const freq = new Map();
+            cycleState.allItems.forEach(post => {
+                (post.tags || []).forEach(t => {
+                    const tag = String(t).trim();
+                    if (tag) freq.set(tag, (freq.get(tag) || 0) + 1);
+                });
+            });
+
+            const topTags = [...freq.entries()]
+                .sort((a, b) => b[1] - a[1])
+                .slice(0, 8)
+                .map(([tag]) => tag);
+
+            const count = topTags.length;
+            const radiusPct = 28.3; // ~102px inside 360 viewBox
+            const radiusSvg = 102;
+
+            cycleState.tagNodes = topTags.map((tag, idx) => {
+                const rad = (((360 / count) * idx - 90) * Math.PI) / 180;
+                return {
+                    tag,
+                    xPct: 50 + radiusPct * Math.cos(rad),
+                    yPct: 50 + radiusPct * Math.sin(rad),
+                    xSvg: 180 + radiusSvg * Math.cos(rad),
+                    ySvg: 180 + radiusSvg * Math.sin(rad)
+                };
+            });
+
+            ring.innerHTML = cycleState.tagNodes.map(node => `
+                <button type="button"
+                        class="astrolabe-tag-node"
+                        data-tag="${node.tag.replace(/"/g, '&quot;')}"
+                        style="left:${node.xPct.toFixed(2)}%;top:${node.yPct.toFixed(2)}%;">
+                    #${node.tag}
+                </button>
+            `).join('');
+
+            ring.querySelectorAll('.astrolabe-tag-node').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    toggleTagLock(btn.dataset.tag);
+                });
+            });
+        }
+
+        function syncAstrolabeTags(post) {
+            const postTags = new Set((post?.tags || []).map(t => String(t).trim()));
+            const activeSet = cycleState.lockedTag ? new Set([cycleState.lockedTag]) : postTags;
+
+            document.querySelectorAll('.astrolabe-tag-node').forEach(btn => {
+                const tag = btn.dataset.tag;
+                const isActive = activeSet.has(tag);
+                const isLocked = cycleState.lockedTag === tag;
+                btn.classList.toggle('is-active', isActive);
+                btn.classList.toggle('is-locked', isLocked);
+                btn.classList.toggle('is-dimmed', activeSet.size > 0 && !isActive);
+            });
+
+            const chordsSvg = document.getElementById('astrolabeChordsSvg');
+            if (!chordsSvg) return;
+
+            const pointerX = 352, pointerY = 180;
+            const activeNodes = cycleState.tagNodes.filter(n => activeSet.has(n.tag));
+            const lines = [];
+
+            activeNodes.forEach((n, i) => {
+                const color = WHEEL_ACCENT_PALETTE[i % WHEEL_ACCENT_PALETTE.length];
+                lines.push(`
+                    <line x1="${pointerX}" y1="${pointerY}" x2="${n.xSvg.toFixed(1)}" y2="${n.ySvg.toFixed(1)}"
+                          stroke="${color}" stroke-width="1.25" stroke-opacity="0.65" stroke-dasharray="3 3" />
+                `);
+                for (let j = i + 1; j < activeNodes.length; j++) {
+                    const m = activeNodes[j];
+                    lines.push(`
+                        <line x1="${n.xSvg.toFixed(1)}" y1="${n.ySvg.toFixed(1)}" x2="${m.xSvg.toFixed(1)}" y2="${m.ySvg.toFixed(1)}"
+                              stroke="#e5a93c" stroke-width="1.15" stroke-opacity="0.55" />
+                    `);
+                }
+            });
+
+            chordsSvg.innerHTML = lines.join('');
+        }
+
+        function updateFilterUi() {
+            const statusEl = document.getElementById('astrolabeFilterStatus');
+            const resetBtn = document.getElementById('astrolabeResetBtn');
+            const kickerEl = document.getElementById('cycleHubKicker');
+
+            if (cycleState.lockedTag) {
+                if (statusEl) statusEl.textContent = `Locked on #${cycleState.lockedTag}`;
+                if (resetBtn) resetBtn.hidden = false;
+                if (kickerEl) kickerEl.textContent = `#${cycleState.lockedTag.toUpperCase()}`;
+            } else {
+                if (statusEl) statusEl.textContent = 'Live tag sync · Click a tag to lock';
+                if (resetBtn) resetBtn.hidden = true;
+                if (kickerEl) kickerEl.textContent = 'STHALA';
+            }
+        }
+
+        function toggleTagLock(tag) {
+            if (!tag) return;
+            cycleState.lockedTag = cycleState.lockedTag === tag ? null : tag;
+            applyPoolFilter(cycleState.lockedTag);
+        }
+
+        function applyPoolFilter(tag) {
+            updateFilterUi();
+
+            if (tag) {
+                const matching = cycleState.allItems.filter(p =>
+                    Array.isArray(p.tags) && p.tags.some(t => String(t).trim() === tag)
+                );
+                if (!matching.length) {
+                    showCustomAlert(`No temples found with #${tag}.`);
+                    cycleState.lockedTag = null;
+                    updateFilterUi();
+                    return;
+                }
+                cycleState.items = matching;
+            } else {
+                cycleState.items = [...cycleState.allItems];
+            }
+
+            buildCycleWheelMedallions();
+            refillShuffleBag(-1);
+            const nextIdx = pickRandomTempleIndex(-1);
+            cycleState.index = nextIdx;
+            clearCycleTimers();
+            cycleState.isTransitioning = false;
+            renderFolioContent(cycleState.items[nextIdx], nextIdx);
         }
 
         function buildCycleWheelMedallions() {
@@ -504,7 +537,10 @@
             if (!container) return;
 
             const pool = cycleState.items.filter(p => p.slug);
-            if (!pool.length) return;
+            if (!pool.length) {
+                container.innerHTML = '';
+                return;
+            }
 
             const count = Math.min(8, pool.length);
             const step = pool.length / count;
@@ -573,22 +609,16 @@
             const len = cycleState.items.length;
             if (len === 0) return -1;
             if (len === 1) return 0;
-
-            if (cycleState.shuffleBag.length === 0) {
-                refillShuffleBag(excludeIndex);
-            }
-
+            if (cycleState.shuffleBag.length === 0) refillShuffleBag(excludeIndex);
             let next = cycleState.shuffleBag.pop();
             if (next === excludeIndex) {
-                if (cycleState.shuffleBag.length === 0) {
-                    refillShuffleBag(excludeIndex);
-                }
+                if (cycleState.shuffleBag.length === 0) refillShuffleBag(excludeIndex);
                 next = cycleState.shuffleBag.pop();
             }
             return next;
         }
 
-       function extractOpeningLinesFromMarkdown(mdText, postTitle) {
+        function extractOpeningLinesFromMarkdown(mdText, postTitle) {
             const withoutFrontMatter = mdText.replace(/^---[\s\S]*?---\s*/, '');
             const lines = withoutFrontMatter
                 .split(/\r?\n/)
@@ -619,16 +649,12 @@
         }
 
         async function fetchPostOpeningLines(post) {
-            if (cycleState.excerptCache[post.slug]) {
-                return cycleState.excerptCache[post.slug];
-            }
+            if (cycleState.excerptCache[post.slug]) return cycleState.excerptCache[post.slug];
 
             const contentsUrl = `./posts/${post.slug}/contents.md`;
             try {
                 const response = await fetch(contentsUrl);
-                if (!response.ok) {
-                    throw new Error(`HTTP error! status: ${response.status}`);
-                }
+                if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
                 const rawMd = await response.text();
                 const parsed = extractOpeningLinesFromMarkdown(rawMd, post.title);
                 if (parsed) {
@@ -701,15 +727,23 @@
                 photoEl.src = `posts/${post.slug}/img1.jpg`;
                 photoEl.alt = post.title;
             }
-            if (dateEl) {
-                dateEl.innerHTML = post.date ? formatPostDate(post.date) : 'Sacred Heritage';
-            }
+            if (dateEl) dateEl.innerHTML = post.date ? formatPostDate(post.date) : 'Sacred Heritage';
             if (titleEl) titleEl.textContent = post.title;
             if (readLink) readLink.href = getSlugUrl(post.slug);
 
+            syncAstrolabeTags(post);
+
             if (tagsEl) {
                 const tags = Array.isArray(post.tags) ? post.tags.slice(0, 4) : [];
-                tagsEl.innerHTML = tags.map(t => `<span class="folio-tag">#${t}</span>`).join('');
+                tagsEl.innerHTML = tags.map(t => {
+                    const clean = String(t).trim();
+                    const isLocked = cycleState.lockedTag === clean;
+                    return `<button type="button" class="folio-tag ${isLocked ? 'is-locked' : ''}" data-tag="${clean.replace(/"/g, '&quot;')}">#${clean}</button>`;
+                }).join('');
+
+                tagsEl.querySelectorAll('.folio-tag').forEach(btn => {
+                    btn.addEventListener('click', () => toggleTagLock(btn.dataset.tag));
+                });
             }
 
             if (textEl) textEl.textContent = '';
@@ -776,88 +810,43 @@
             buildCycleWheelSpokes();
             startWheelSpinLoop();
 
-            cycleState.items = CONFIG.POSTS_DATA
+            cycleState.allItems = CONFIG.POSTS_DATA
                 .filter(post => post.type === 'posts' && !post.hide)
                 .filter(post => post.slug && post.title);
 
+            cycleState.items = [...cycleState.allItems];
             if (!cycleState.items.length) return;
 
+            buildAstrolabeTagRing();
             buildCycleWheelMedallions();
+            updateFilterUi();
+
             refillShuffleBag(-1);
             const firstIdx = pickRandomTempleIndex(-1);
 
-            const prevBtn = document.getElementById('cyclePrevBtn');
-            const nextBtn = document.getElementById('cycleNextBtn');
+            document.getElementById('astrolabeResetBtn')?.addEventListener('click', () => {
+                cycleState.lockedTag = null;
+                applyPoolFilter(null);
+            });
+
+            document.getElementById('cyclePrevBtn')?.addEventListener('click', () => advanceFolio(-1));
+            document.getElementById('cycleNextBtn')?.addEventListener('click', () => advanceFolio(1));
             const pauseBtn = document.getElementById('cyclePauseBtn');
+            pauseBtn?.addEventListener('click', () => {
+                cycleState.paused = !cycleState.paused;
+                pauseBtn.innerHTML = cycleState.paused
+                    ? '<i class="fas fa-play"></i>'
+                    : '<i class="fas fa-pause"></i>';
+                pauseBtn.setAttribute('aria-label', cycleState.paused ? 'Resume wheel' : 'Pause wheel');
 
-            if (prevBtn) prevBtn.onclick = () => advanceFolio(-1);
-            if (nextBtn) nextBtn.onclick = () => advanceFolio(1);
-            if (pauseBtn) {
-                pauseBtn.onclick = () => {
-                    cycleState.paused = !cycleState.paused;
-                    pauseBtn.innerHTML = cycleState.paused
-                        ? '<i class="fas fa-play"></i>'
-                        : '<i class="fas fa-pause"></i>';
-                    pauseBtn.setAttribute('aria-label', cycleState.paused ? 'Resume wheel' : 'Pause wheel');
-
-                    if (!cycleState.paused) {
-                        clearTimeout(cycleState.dwellTimer);
-                        cycleState.dwellTimer = setTimeout(() => advanceFolio(1), 2200);
-                    }
-                };
-            }
+                if (!cycleState.paused) {
+                    clearTimeout(cycleState.dwellTimer);
+                    cycleState.dwellTimer = setTimeout(() => advanceFolio(1), 2200);
+                }
+            });
 
             cycleState.index = firstIdx;
             renderFolioContent(cycleState.items[firstIdx], firstIdx);
-        }
-
-        function displayPosts() {
-            const container = document.getElementById('postsContainer');
-            const recentPosts = getRecentPosts(CONFIG.RECENT_POSTS_COUNT);
-            const recentPostsCardHTML = getRecentPostsCard(recentPosts);
-
-            const excludedSlugs = ["lokamotiv", "nithyadharma-puja-products", "nithyadharma-mobile-app"];
-            const pinnedSlugs = getPinnedPosts().map(post => post.slug);
-            const allExcludedSlugs = [...new Set([...excludedSlugs, ...pinnedSlugs])];
-
-            const randomPosts = getRandomPosts(4, allExcludedSlugs);
-            let gridHTML = `
-                <div class="row row-2-posts g-3 mb-3">
-                    <div class="col-md-6">
-                        ${randomPosts[0] ? createPostCard(randomPosts[0]) : ''}
-                    </div>
-                    <div class="col-md-6">
-                        ${recentPostsCardHTML}
-                    </div>
-                </div>
-                <div class="row row-3-posts g-3">
-                    <div class="col-md-4">
-                        ${randomPosts[1] ? createPostCard(randomPosts[1]) : ''}
-                    </div>
-                    <div class="col-md-4">
-                        ${randomPosts[2] ? createPostCard(randomPosts[2]) : ''}
-                    </div>
-                    <div class="col-md-4">
-                        ${randomPosts[3] ? createPostCard(randomPosts[3]) : ''}
-                    </div>
-                </div>
-            `;
-            container.innerHTML = gridHTML;
-            initializePostCards();
-        }
-
-        function initializePostCards() {
-            const postCards = document.querySelectorAll('.viewport-post-card');
-            postCards.forEach(card => {
-                card.addEventListener('mouseenter', function() {
-                    this.style.transform = 'translateY(-4px) scale(1.02)';
-                    this.style.zIndex = '10';
-                });
-                card.addEventListener('mouseleave', function() {
-                    this.style.transform = 'translateY(0) scale(1)';
-                    this.style.zIndex = 'auto';
-                });
-            });
         }
 
         function initializeThemeToggle() {
