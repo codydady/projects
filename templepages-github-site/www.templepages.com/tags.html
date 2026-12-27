@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TemplePages — Tag Constellation & Recent Additions Preview</title>
+    <!-- Google Fonts: Lora & Crimson Text matching templepages.com -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Crimson+Text:ital,wght@0,500;0,600;0,700;1,500&family=Lora:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* ==========================================================================
+           TemplePages Exact Palette & Typography Tokens
+           ========================================================================== */
+        :root {
+            --tp-ivory: #f6f1e7;
+            --tp-paper: #fffdf8;
+            --tp-ink: #252d27;
+            --tp-muted: #77766b;
+            --tp-green: #244d3d;
+            --tp-green-deep: #18382d;
+            --tp-gold: #b58a43;
+            --tp-coral: #e06d53;
+            --tp-teal: #2b9e8f;
+            --tp-line: rgba(57, 66, 54, 0.16);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            background:
+                radial-gradient(ellipse at 82% 14%, rgba(224, 109, 83, 0.10), transparent 42%),
+                radial-gradient(ellipse at 14% 40%, rgba(43, 158, 143, 0.09), transparent 45%),
+                radial-gradient(ellipse at 45% 88%, rgba(181, 138, 67, 0.10), transparent 44%),
+                var(--tp-ivory);
+            color: var(--tp-ink);
+            font-family: "Lora", Georgia, serif;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        .font-display {
+            font-family: "Crimson Text", Georgia, serif;
+        }
+
+        .tp-eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            font: 700 0.64rem/1.3 Arial, sans-serif;
+            letter-spacing: 0.19em;
+            color: #8d744c;
+            text-transform: uppercase;
+        }
+
+        .tp-eyebrow span {
+            width: 28px;
+            height: 1px;
+            background: var(--tp-gold);
+            display: inline-block;
+        }
+
+        /* ==========================================================================
+           Paper Cards & Two-Column Grid
+           ========================================================================== */
+        .tp-card {
+            background: linear-gradient(145deg, #fffdf9 0%, #faf5ea 100%);
+            border: 1px solid var(--tp-line);
+            border-radius: 14px;
+            box-shadow:
+                0 16px 38px rgba(24, 56, 45, 0.06),
+                0 2px 8px rgba(24, 56, 45, 0.03);
+        }
+
+        .tp-recent-item {
+            border-bottom: 1px solid rgba(57, 66, 54, 0.12);
+            transition: background-color 0.2s ease, transform 0.2s ease, padding-left 0.2s ease;
+        }
+
+        .tp-recent-item:last-child {
+            border-bottom: none;
+        }
+
+        .tp-recent-item:hover {
+            background: rgba(181, 138, 67, 0.07);
+            padding-left: 8px;
+        }
+
+        .tp-new-badge {
+            font: 700 0.56rem/1 Arial, sans-serif;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            padding: 3px 7px;
+            border-radius: 999px;
+            background: rgba(224, 109, 83, 0.14);
+            color: #b84a32;
+            border: 1px solid rgba(224, 109, 83, 0.42);
+        }
+
+        /* ==========================================================================
+           Graph Layout Toggle & Controls
+           ========================================================================== */
+        .tp-toggle-group {
+            display: inline-flex;
+            padding: 3px;
+            border-radius: 999px;
+            background: rgba(57, 66, 54, 0.06);
+            border: 1px solid var(--tp-line);
+        }
+
+        .tp-toggle-btn {
+            font: 700 0.64rem/1 Arial, sans-serif;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            padding: 7px 14px;
+            border-radius: 999px;
+            color: var(--tp-muted);
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            transition: all 0.22s ease;
+            white-space: nowrap;
+        }
+
+        .tp-toggle-btn.is-active {
+            background: var(--tp-green);
+            color: #fffdf8;
+            box-shadow: 0 4px 10px rgba(24, 56, 45, 0.18);
+        }
+
+        .tp-reset-btn {
+            font: 700 0.62rem/1 Arial, sans-serif;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            padding: 6px 12px;
+            border-radius: 999px;
+            background: var(--tp-paper);
+            color: var(--tp-green);
+            border: 1px solid rgba(181, 138, 67, 0.55);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .tp-reset-btn:hover {
+            background: var(--tp-coral);
+            border-color: var(--tp-coral);
+            color: #fffdf8;
+        }
+
+        /* ==========================================================================
+           SVG Tag Constellation Styling (Fine-Line Unfilled Rings)
+           ========================================================================== */
+        .constellation-svg {
+            width: 100%;
+            height: 100%;
+            display: block;
+            user-select: none;
+            touch-action: manipulation;
+        }
+
+        .graph-edge {
+            fill: none;
+            stroke: rgba(36, 77, 61, 0.20);
+            transition: stroke 0.28s ease, stroke-width 0.28s ease, opacity 0.28s ease, d 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+            cursor: default;
+        }
+
+        .graph-edge.is-highlighted {
+            stroke: var(--tp-coral);
+            opacity: 0.92;
+        }
+
+        .graph-edge.is-dimmed {
+            opacity: 0.08;
+        }
+
+        .graph-node {
+            cursor: pointer;
+            transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
+        }
+
+        .graph-node circle.node-ring {
+            fill: #fffdf8;
+            fill-opacity: 0.88;
+            stroke-width: 1.25px;
+            transition: stroke 0.22s ease, fill 0.22s ease, stroke-width 0.22s ease, filter 0.22s ease;
+        }
+
+        .graph-node circle.node-outer-halo {
+            fill: none;
+            stroke-width: 1px;
+            stroke-dasharray: 2 3;
+            opacity: 0;
+            transition: opacity 0.25s ease;
+        }
+
+        .graph-node text.node-label {
+            font-family: "Crimson Text", Georgia, serif;
+            font-weight: 600;
+            fill: var(--tp-green-deep);
+            pointer-events: none;
+            transition: fill 0.22s ease, opacity 0.22s ease;
+        }
+
+        .graph-node text.node-count {
+            font-family: Arial, sans-serif;
+            font-size: 9px;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            fill: var(--tp-muted);
+            pointer-events: none;
+        }
+
+        .graph-node:hover circle.node-ring,
+        .graph-node.is-selected circle.node-ring {
+            stroke: var(--tp-coral);
+            stroke-width: 1.8px;
+            filter: drop-shadow(0 4px 10px rgba(224, 109, 83, 0.22));
+        }
+
+        .graph-node.is-selected circle.node-outer-halo {
+            opacity: 0.8;
+            stroke: var(--tp-gold);
+        }
+
+        .graph-node.is-neighbor circle.node-ring {
+            stroke: var(--tp-teal);
+            stroke-width: 1.6px;
+        }
+
+        .graph-node.is-dimmed {
+            opacity: 0.22;
+        }
+
+        /* Filtered Matching Temple Strip */
+        .temple-match-card {
+            background: var(--tp-paper);
+            border: 1px solid rgba(181, 138, 67, 0.35);
+            border-radius: 10px;
+            padding: 12px 14px;
+            transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .temple-match-card:hover {
+            transform: translateY(-2px);
+            border-color: var(--tp-coral);
+            box-shadow: 0 8px 18px rgba(24, 56, 45, 0.09);
+        }
+
+        /* Single-line note on desktop, wraps gracefully on mobile */
+        .tp-section-note {
+            color: #858276;
+            font: 400 0.82rem/1.6 "Lora", Georgia, serif;
+            white-space: nowrap;
+        }
+
+        @media (max-width: 900px) {
+            .tp-section-note {
+                white-space: normal;
+            }
+        }
+    </style>
+</head>
+<body class="py-8 px-4 sm:px-6 lg:px-10">
+
+    <main class="max-w-[1320px] mx-auto">
+        <!-- Section Header -->
+        <header class="border-t border-[rgba(57,66,54,0.16)] pt-8 pb-6 flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+            <div>
+                <div class="tp-eyebrow mb-2">
+                    <span></span>EXPLORE THE ARCHIVE
+                </div>
+                <h1 class="font-display text-3xl sm:text-4xl lg:text-[2.6rem] leading-tight font-medium text-[#18382d] m-0">
+                    Tag Constellation &amp; Recent Additions
+                </h1>
+            </div>
+            <p class="tp-section-note m-0 lg:text-right">
+                Click any tag node to trace connected themes and matching temples.
+            </p>
+        </header>
+
+        <!-- Two-Column Responsive Layout -->
+        <section class="grid grid-cols-1 lg:grid-cols-[minmax(280px,35%)_minmax(0,65%)] gap-6 items-start">
+
+            <!-- LEFT COLUMN (~35%): Recent Posts Chronological List -->
+            <aside class="tp-card p-5 sm:p-6">
+                <div class="flex items-center justify-between border-b border-[rgba(57,66,54,0.14)] pb-3 mb-2">
+                    <div>
+                        <h2 class="font-display text-2xl font-semibold text-[#244d3d] m-0 leading-none">
+                            Recent Posts
+                        </h2>
+                        <p class="text-[0.72rem] text-[#858276] mt-1.5 mb-0">
+                            Latest chronicles added to the archive
+                        </p>
+                    </div>
+                    <span class="text-[0.65rem] font-sans font-bold tracking-[0.14em] uppercase text-[#b58a43]">
+                        6 Added
+                    </span>
+                </div>
+
+                <ul id="recent-posts-list" class="list-none p-0 m-0">
+                    <!-- Populated via JavaScript -->
+                </ul>
+            </aside>
+
+            <!-- RIGHT COLUMN (~65%): Interactive Fine-Line SVG Tag Constellation -->
+            <div class="tp-card p-5 sm:p-6 flex flex-col gap-4">
+                <!-- Card Top Bar with Title & Layout Toggle -->
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[rgba(57,66,54,0.14)] pb-3">
+                    <div>
+                        <h2 class="font-display text-2xl font-semibold text-[#244d3d] m-0 leading-none">
+                            Theme Constellation
+                        </h2>
+                        <p id="graph-status-text" class="text-[0.74rem] text-[#77766b] mt-1.5 mb-0">
+                            Showing 10 tags &amp; their shared temple connections
+                        </p>
+                    </div>
+
+                    <div class="flex items-center flex-wrap gap-2">
+                        <div class="tp-toggle-group" role="group" aria-label="Graph layout mode">
+                            <button id="btn-radial" class="tp-toggle-btn is-active" type="button">
+                                Radial Web
+                            </button>
+                            <button id="btn-force" class="tp-toggle-btn" type="button">
+                                Force Cluster
+                            </button>
+                        </div>
+                        <button id="btn-reset" class="tp-reset-btn" type="button" hidden>
+                            Reset Filter
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Fine-Line SVG Constellation Canvas -->
+                <div class="relative w-full h-[360px] sm:h-[400px] rounded-xl bg-[rgba(246,241,231,0.45)] border border-[rgba(181,138,67,0.22)] overflow-hidden">
+                    <!-- Subtle compass guide ring in background -->
+                    <svg id="constellation-svg" class="constellation-svg" viewBox="0 0 700 400" preserveAspectRatio="xMidYMid meet" aria-label="Interactive tag network graph">
+                        <g id="guide-rings" pointer-events="none"></g>
+                        <g id="edges-layer"></g>
+                        <g id="nodes-layer"></g>
+                    </svg>
+
+                    <!-- Compact Legend -->
+                    <div class="hidden sm:flex items-center gap-4 absolute bottom-3 left-4 text-[0.62rem] font-sans font-semibold tracking-[0.12em] uppercase text-[#77766b] pointer-events-none">
+                        <span class="inline-flex items-center gap-1.5">
+                            <i class="w-2.5 h-2.5 rounded-full border border-[#e06d53] inline-block"></i> Selected
+                        </span>
+                        <span class="inline-flex items-center gap-1.5">
+                            <i class="w-2.5 h-2.5 rounded-full border border-[#2b9e8f] inline-block"></i> Connected
+                        </span>
+                        <span class="inline-flex items-center gap-1.5">
+                            <i class="w-2.5 h-2.5 rounded-full border border-[#244d3d] inline-block"></i> Size = Frequency
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Matching Temple Cards Strip (updates when a tag is clicked) -->
+                <div class="pt-1">
+                    <div class="flex items-center justify-between mb-2.5">
+                        <span id="matches-heading" class="font-sans text-[0.64rem] font-bold tracking-[0.16em] uppercase text-[#8d744c]">
+                            Featured Chronicles (Select a tag above to filter)
+                        </span>
+                        <span id="matches-count" class="font-sans text-[0.64rem] font-semibold tracking-[0.1em] text-[#77766b]">
+                            Showing 3 of 6
+                        </span>
+                    </div>
+
+                    <div id="matches-strip" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <!-- Populated via JavaScript -->
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        /* ==========================================================================
+           Sample South Indian Temple Chronicles & Tag Data
+           ========================================================================== */
+        const TEMPLES = [
+            {
+                id: 'brihadeeswarar',
+                title: 'Brihadeeswarar Temple, Thanjavur',
+                region: 'Thanjavur, Tamil Nadu',
+                date: 'Dec 12, 2026',
+                isNew: true,
+                tags: ['Chola', 'Shiva', 'TamilNadu', 'Architecture', 'Sculpture'],
+                excerpt: 'Granite vimana rising above the Kaveri delta with shadow-less geometry.'
+            },
+            {
+                id: 'gangaikonda',
+                title: 'Gangaikonda Cholapuram',
+                region: 'Ariyalur, Tamil Nadu',
+                date: 'Dec 04, 2026',
+                isNew: true,
+                tags: ['Chola', 'Shiva', 'TamilNadu', 'Kaveri', 'Sculpture'],
+                excerpt: 'Rajendra Chola’s curved sanctum crowned by sacred river legends.'
+            },
+            {
+                id: 'shore-temple',
+                title: 'Mahabalipuram Shore Temple',
+                region: 'Chengalpattu, Tamil Nadu',
+                date: 'Nov 21, 2026',
+                isNew: false,
+                tags: ['Pallava', 'Shiva', 'Vishnu', 'TamilNadu', 'Architecture'],
+                excerpt: 'Twin granite towers keeping vigil over the Bay of Bengal since the 8th century.'
+            },
+            {
+                id: 'airavatesvara',
+                title: 'Airavatesvara at Darasuram',
+                region: 'Kumbakonam, Tamil Nadu',
+                date: 'Nov 10, 2026',
+                isNew: false,
+                tags: ['Chola', 'Shiva', 'Kaveri', 'Sculpture', 'Legend'],
+                excerpt: 'A stone chariot mandapa famous for its musical steps and miniature reliefs.'
+            },
+            {
+                id: 'srirangam',
+                title: 'Ranganathaswamy, Srirangam',
+                region: 'Tiruchirappalli, Tamil Nadu',
+                date: 'Oct 28, 2026',
+                isNew: false,
+                tags: ['Vishnu', 'Kaveri', 'TamilNadu', 'SacredTank', 'Legend'],
+                excerpt: 'Seven concentric prakaras encircling the reclining Lord between river arms.'
+            },
+            {
+                id: 'kailasanathar',
+                title: 'Kanchipuram Kailasanathar',
+                region: 'Kanchipuram, Tamil Nadu',
+                date: 'Oct 15, 2026',
+                isNew: false,
+                tags: ['Pallava', 'Shiva', 'Architecture', 'SacredTank', 'Legend'],
+                excerpt: 'Sandstone shrines with faded frescoes marking early Dravidian masonry.'
+            }
+        ];
+
+        // Fine-line palette for tag nodes (no heavy dark fills)
+        const NODE_STROKES = {
+            Chola: '#b58a43',
+            Shiva: '#244d3d',
+            TamilNadu: '#2b9e8f',
+            Architecture: '#e06d53',
+            Legend: '#8d744c',
+            Kaveri: '#2b9e8f',
+            Pallava: '#b58a43',
+            SacredTank: '#244d3d',
+            Vishnu: '#e06d53',
+            Sculpture: '#244d3d'
+        };
+
+        // Pre-computed curated coordinates for the two preview modes inside 700x400 viewBox
+        const LAYOUTS = {
+            radial: {
+                // High-frequency core tags near center/inner ring, others orbiting evenly
+                Shiva:        { x: 350, y: 196 },
+                TamilNadu:    { x: 252, y: 145 },
+                Chola:        { x: 452, y: 148 },
+                Architecture: { x: 235, y: 264 },
+                Kaveri:       { x: 465, y: 262 },
+                Sculpture:    { x: 350, y: 74  },
+                Legend:       { x: 350, y: 326 },
+                Pallava:      { x: 112, y: 185 },
+                Vishnu:       { x: 582, y: 185 },
+                SacredTank:   { x: 148, y: 318 }
+            },
+            force: {
+                // Organic thematic clusters (Chola/Kaveri right, Pallava/Arch left, Vishnu/Tank lower)
+                Shiva:        { x: 328, y: 172 },
+                TamilNadu:    { x: 378, y: 234 },
+                Chola:        { x: 472, y: 132 },
+                Sculpture:    { x: 422, y: 76  },
+                Kaveri:       { x: 538, y: 214 },
+                Pallava:      { x: 142, y: 136 },
+                Architecture: { x: 210, y: 212 },
+                Vishnu:       { x: 516, y: 318 },
+                SacredTank:   { x: 214, y: 318 },
+                Legend:       { x: 374, y: 332 }
+            }
+        };
+
+        /* ==========================================================================
+           State & Graph Builder
+           ========================================================================== */
+        let currentLayout = 'radial';
+        let selectedTag = null;
+        let hoveredTag = null;
+
+        function buildTagGraph(posts) {
+            const tagCounts = new Map();
+            const pairCounts = new Map();
+
+            for (const post of posts) {
+                const uniqueTags = [...new Set(post.tags)];
+                for (const tag of uniqueTags) {
+                    tagCounts.set(tag, (tagCounts.get(tag) || 0) + 1);
+                }
+                for (let i = 0; i < uniqueTags.length; i++) {
+                    for (let j = i + 1; j < uniqueTags.length; j++) {
+                        const [a, b] = [uniqueTags[i], uniqueTags[j]].sort();
+                        const key = `${a}|||${b}`;
+                        pairCounts.set(key, (pairCounts.get(key) || 0) + 1);
+                    }
+                }
+            }
+
+            const nodes = [...tagCounts.entries()]
+                .sort((a, b) => b[1] - a[1])
+                .map(([id, count]) => ({
+                    id,
+                    label: `#${id}`,
+                    count,
+                    // Subtle fine-line node radius scaled by frequency
+                    r: 18 + count * 4.5,
+                    stroke: NODE_STROKES[id] || '#244d3d'
+                }));
+
+            const links = [...pairCounts.entries()].map(([key, weight]) => {
+                const [source, target] = key.split('|||');
+                return { source, target, weight };
+            });
+
+            return { nodes, links };
+        }
+
+        const GRAPH = buildTagGraph(TEMPLES);
+        const SVG_NS = 'http://www.w3.org/2000/svg';
+
+        /* ==========================================================================
+           Render Recent Posts List (Left Column)
+           ========================================================================== */
+        function renderRecentPosts() {
+            const list = document.getElementById('recent-posts-list');
+            list.innerHTML = '';
+
+            TEMPLES.forEach(temple => {
+                const li = document.createElement('li');
+                li.className = 'tp-recent-item py-3.5 px-1 cursor-pointer rounded-md';
+                li.innerHTML = `
+                    <div class="flex items-start justify-between gap-2">
+                        <h3 class="font-display text-[1.15rem] leading-snug font-semibold text-[#18382d] m-0">
+                            ${temple.title}
+                        </h3>
+                        ${temple.isNew ? '<span class="tp-new-badge shrink-0 mt-0.5">New</span>' : ''}
+                    </div>
+                    <div class="flex items-center justify-between text-[0.72rem] text-[#77766b] mt-1">
+                        <span>${temple.region}</span>
+                        <span class="font-sans text-[0.65rem] tracking-[0.06em] uppercase text-[#918c7d]">${temple.date}</span>
+                    </div>
+                    <div class="flex flex-wrap gap-1.5 mt-2">
+                        ${temple.tags.slice(0, 3).map(t => `
+                            <span class="font-sans text-[0.6rem] font-semibold tracking-[0.04em] px-2 py-0.5 rounded-full bg-[#f0eadc] text-[#6d5936]">
+                                #${t}
+                            </span>
+                        `).join('')}
+                    </div>
+                `;
+                // Clicking a recent post highlights its primary tag on the graph
+                li.addEventListener('click', () => {
+                    selectedTag = temple.tags[0];
+                    updateHighlightState();
+                    renderMatchingTemples();
+                });
+                list.appendChild(li);
+            });
+        }
+
+        /* ==========================================================================
+           Render Fine-Line SVG Constellation Graph
+           ========================================================================== */
+        function renderGuideRings() {
+            const rings = document.getElementById('guide-rings');
+            rings.innerHTML = '';
+
+            if (currentLayout === 'radial') {
+                [108, 178, 250].forEach((r, idx) => {
+                    const circle = document.createElementNS(SVG_NS, 'circle');
+                    circle.setAttribute('cx', '350');
+                    circle.setAttribute('cy', '200');
+                    circle.setAttribute('r', String(r));
+                    circle.setAttribute('fill', 'none');
+                    circle.setAttribute('stroke', idx === 1 ? 'rgba(181, 138, 67, 0.22)' : 'rgba(57, 66, 54, 0.09)');
+                    circle.setAttribute('stroke-width', '1');
+                    circle.setAttribute('stroke-dasharray', idx === 0 ? '2 5' : 'none');
+                    rings.appendChild(circle);
+                });
+            } else {
+                // Soft cluster halos for Force Cluster preview
+                [
+                    { cx: 185, cy: 185, r: 95, stroke: 'rgba(181,138,67,0.16)' },
+                    { cx: 465, cy: 145, r: 105, stroke: 'rgba(43,158,143,0.16)' },
+                    { cx: 390, cy: 295, r: 90, stroke: 'rgba(224,109,83,0.14)' }
+                ].forEach(c => {
+                    const circle = document.createElementNS(SVG_NS, 'circle');
+                    circle.setAttribute('cx', c.cx);
+                    circle.setAttribute('cy', c.cy);
+                    circle.setAttribute('r', c.r);
+                    circle.setAttribute('fill', 'none');
+                    circle.setAttribute('stroke', c.stroke);
+                    circle.setAttribute('stroke-width', '1');
+                    circle.setAttribute('stroke-dasharray', '3 5');
+                    rings.appendChild(circle);
+                });
+            }
+        }
+
+        function renderGraph() {
+            renderGuideRings();
+            const coords = LAYOUTS[currentLayout];
+            const edgesLayer = document.getElementById('edges-layer');
+            const nodesLayer = document.getElementById('nodes-layer');
+
+            // Create or update edges
+            if (edgesLayer.children.length === 0) {
+                GRAPH.links.forEach(link => {
+                    const line = document.createElementNS(SVG_NS, 'line');
+                    line.classList.add('graph-edge');
+                    line.dataset.source = link.source;
+                    line.dataset.target = link.target;
+                    line.setAttribute('stroke-width', String(0.9 + link.weight * 0.45));
+                    edgesLayer.appendChild(line);
+                });
+            }
+
+            [...edgesLayer.children].forEach(line => {
+                const a = coords[line.dataset.source];
+                const b = coords[line.dataset.target];
+                line.setAttribute('x1', a.x);
+                line.setAttribute('y1', a.y);
+                line.setAttribute('x2', b.x);
+                line.setAttribute('y2', b.y);
+            });
+
+            // Create or update nodes
+            if (nodesLayer.children.length === 0) {
+                GRAPH.nodes.forEach(node => {
+                    const g = document.createElementNS(SVG_NS, 'g');
+                    g.classList.add('graph-node');
+                    g.dataset.tag = node.id;
+
+                    // Outer dashed halo shown when selected
+                    const halo = document.createElementNS(SVG_NS, 'circle');
+                    halo.classList.add('node-outer-halo');
+                    halo.setAttribute('r', String(node.r + 6));
+                    g.appendChild(halo);
+
+                    // Fine-line unfilled main ring
+                    const ring = document.createElementNS(SVG_NS, 'circle');
+                    ring.classList.add('node-ring');
+                    ring.setAttribute('r', String(node.r));
+                    ring.setAttribute('stroke', node.stroke);
+                    g.appendChild(ring);
+
+                    // Tag label
+                    const label = document.createElementNS(SVG_NS, 'text');
+                    label.classList.add('node-label');
+                    label.setAttribute('text-anchor', 'middle');
+                    label.setAttribute('dy', '-0.05em');
+                    label.setAttribute('font-size', node.count >= 4 ? '13.5' : '11.5');
+                    label.textContent = node.label;
+                    g.appendChild(label);
+
+                    // Frequency count beneath label
+                    const count = document.createElementNS(SVG_NS, 'text');
+                    count.classList.add('node-count');
+                    count.setAttribute('text-anchor', 'middle');
+                    count.setAttribute('dy', '1.3em');
+                    count.textContent = `${node.count}`;
+                    g.appendChild(count);
+
+                    g.addEventListener('mouseenter', () => {
+                        hoveredTag = node.id;
+                        updateHighlightState();
+                    });
+                    g.addEventListener('mouseleave', () => {
+                        hoveredTag = null;
+                        updateHighlightState();
+                    });
+                    g.addEventListener('click', () => {
+                        selectedTag = selectedTag === node.id ? null : node.id;
+                        updateHighlightState();
+                        renderMatchingTemples();
+                    });
+
+                    nodesLayer.appendChild(g);
+                });
+            }
+
+            [...nodesLayer.children].forEach(g => {
+                const pos = coords[g.dataset.tag];
+                g.style.transform = `translate(${pos.x}px, ${pos.y}px)`;
+            });
+
+            updateHighlightState();
+        }
+
+        function updateHighlightState() {
+            const active = hoveredTag || selectedTag;
+            const edges = [...document.querySelectorAll('.graph-edge')];
+            const nodes = [...document.querySelectorAll('.graph-node')];
+            const resetBtn = document.getElementById('btn-reset');
+            const statusText = document.getElementById('graph-status-text');
+
+            resetBtn.hidden = !selectedTag;
+
+            if (!active) {
+                edges.forEach(e => e.classList.remove('is-highlighted', 'is-dimmed'));
+                nodes.forEach(n => n.classList.remove('is-selected', 'is-neighbor', 'is-dimmed'));
+                statusText.textContent = 'Showing 10 tags & their shared temple connections';
+                return;
+            }
+
+            const neighbors = new Set([active]);
+            edges.forEach(e => {
+                const matches = e.dataset.source === active || e.dataset.target === active;
+                if (matches) {
+                    neighbors.add(e.dataset.source);
+                    neighbors.add(e.dataset.target);
+                    e.classList.add('is-highlighted');
+                    e.classList.remove('is-dimmed');
+                } else {
+                    e.classList.remove('is-highlighted');
+                    e.classList.add('is-dimmed');
+                }
+            });
+
+            nodes.forEach(n => {
+                const t = n.dataset.tag;
+                n.classList.remove('is-selected', 'is-neighbor', 'is-dimmed');
+                if (t === active) {
+                    n.classList.add('is-selected');
+                } else if (neighbors.has(t)) {
+                    n.classList.add('is-neighbor');
+                } else {
+                    n.classList.add('is-dimmed');
+                }
+            });
+
+            statusText.textContent = `Tracing #${active} — connected to ${neighbors.size - 1} related theme${neighbors.size - 1 === 1 ? '' : 's'}`;
+        }
+
+        /* ==========================================================================
+           Render Compact Matching Temples Strip
+           ========================================================================== */
+        function renderMatchingTemples() {
+            const strip = document.getElementById('matches-strip');
+            const heading = document.getElementById('matches-heading');
+            const countLabel = document.getElementById('matches-count');
+
+            const matches = selectedTag
+                ? TEMPLES.filter(t => t.tags.includes(selectedTag))
+                : TEMPLES.slice(0, 3);
+
+            heading.textContent = selectedTag
+                ? `Temples tagged #${selectedTag}`
+                : 'Featured Chronicles (Select a tag above to filter)';
+
+            countLabel.textContent = selectedTag
+                ? `${matches.length} matching chronicle${matches.length === 1 ? '' : 's'}`
+                : `Showing 3 of ${TEMPLES.length}`;
+
+            strip.innerHTML = matches.map(t => `
+                <article class="temple-match-card">
+                    <div class="font-display text-[1.08rem] leading-snug font-semibold text-[#18382d]">
+                        ${t.title}
+                    </div>
+                    <p class="text-[0.74rem] leading-relaxed text-[#77766b] mt-1 mb-2">
+                        ${t.excerpt}
+                    </p>
+                    <div class="flex items-center justify-between text-[0.65rem] font-sans font-bold tracking-[0.12em] uppercase text-[#244d3d]">
+                        <span>${t.date}</span>
+                        <span class="text-[#e06d53]">Read &rarr;</span>
+                    </div>
+                </article>
+            `).join('');
+        }
+
+        /* ==========================================================================
+           Wire Toggle & Reset Controls
+           ========================================================================== */
+        document.getElementById('btn-radial').addEventListener('click', () => {
+            currentLayout = 'radial';
+            document.getElementById('btn-radial').classList.add('is-active');
+            document.getElementById('btn-force').classList.remove('is-active');
+            renderGraph();
+        });
+
+        document.getElementById('btn-force').addEventListener('click', () => {
+            currentLayout = 'force';
+            document.getElementById('btn-force').classList.add('is-active');
+            document.getElementById('btn-radial').classList.remove('is-active');
+            renderGraph();
+        });
+
+        document.getElementById('btn-reset').addEventListener('click', () => {
+            selectedTag = null;
+            updateHighlightState();
+            renderMatchingTemples();
+        });
+
+        // Initial Render
+        renderRecentPosts();
+        renderGraph();
+        renderMatchingTemples();
+    </script>
+</body>
+</html>
